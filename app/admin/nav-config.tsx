@@ -18,7 +18,7 @@ export const NAV: NavGroup[] = [
   { label: '2 · Criar', items: [
     { href: '/admin/posts', label: 'Posts de imagem', short: 'Posts', icon: <IconPosts />, also: ['/admin/gerar'], primary: true },
     { href: '/admin/videos', label: 'Roteiros de vídeo', short: 'Roteiros', icon: <IconVideo />, exclude: ['/admin/videos/esteira'] },
-    { href: '/admin/substack', label: 'Artigos (Substack)', short: 'Artigos', icon: <IconNewsletter /> },
+    { href: '/admin/substack', label: 'Artigos no Substack', short: 'Artigos', icon: <IconNewsletter /> },
   ] },
   { label: 'Produção e marca', items: [
     { href: '/admin/videos/esteira', label: 'Esteira de produção', icon: <IconBoard /> },
