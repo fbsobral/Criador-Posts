@@ -9,6 +9,7 @@ import { MobileNav } from './mobile-nav';
 import { NAV } from './nav-config';
 import { GuideProvider, HelpButton } from './guia/guide-provider';
 import { NavLink } from './nav-link';
+import { ChatBubble } from './chat/bubble';
 import { OrgSync } from './org-sync';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -59,6 +60,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </aside>
       <MobileNav brandName={c.brandName} role={c.isBrandAdmin ? 'Administrador' : 'Membro'} />
       <section className="content">{children}</section>
+      <ChatBubble brandId={c.brandId} brandName={c.brandName} hasKey={!!process.env.ANTHROPIC_API_KEY || process.env.AI_MOCK === '1'} />
     </div>
     </GuideProvider>
   );

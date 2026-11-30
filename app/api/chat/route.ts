@@ -85,7 +85,7 @@ const friendly = (e: unknown) => {
   return 'Não consegui responder agora. Tente de novo em instantes.';
 };
 
-/** Chat da Pauta: o Claude conversa e aciona as ferramentas do app. A conversa fica no navegador; a cada mensagem o servidor monta o retrato atual da marca, roda o ciclo (modelo → ferramenta → modelo) e devolve o que mudou. */
+/** Chat da assistente: o Claude conversa e aciona as ferramentas do app. A conversa fica no navegador; a cada mensagem o servidor monta o retrato atual da marca, roda o ciclo (modelo → ferramenta → modelo) e devolve o que mudou. */
 export async function POST(req: Request) {
   const c = await getCtx();
   if (!c) return Response.json({ error: 'Não autorizado' }, { status: 401 });
