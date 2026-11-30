@@ -11,9 +11,9 @@ export const NAV: NavGroup[] = [
     { href: '/admin/novidades', label: 'Novidades', icon: <IconBell /> },
   ] },
   { label: '1 · Planejar', items: [
-    { href: '/admin/territorios', label: 'Territórios (temas)', short: 'Temas', icon: <IconMap /> },
-    { href: '/admin/ideias', label: 'Ideias de conteúdo', short: 'Ideias', icon: <IconBulb />, primary: true },
-    { href: '/admin/personas', label: 'Personas (opcional)', icon: <IconTarget /> },
+    { href: '/admin/territorios', label: 'Territórios', short: 'Temas', icon: <IconMap /> },
+    { href: '/admin/ideias', label: 'Ideias', short: 'Ideias', icon: <IconBulb />, primary: true },
+    { href: '/admin/personas', label: 'Personas', icon: <IconTarget /> },
   ] },
   { label: '2 · Criar', items: [
     { href: '/admin/posts', label: 'Posts de imagem', short: 'Posts', icon: <IconPosts />, also: ['/admin/gerar'], primary: true },
