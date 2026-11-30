@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { ScriptData, VideoPart } from '../lib/video';
 import type { PersonaData } from '../lib/persona';
 import type { ArticleMeta } from '../lib/substack';
+import type { UpdateSlide } from '../lib/updates/types';
 import { type AnyPgColumn, boolean, customType, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
@@ -418,4 +419,23 @@ export const substackPosts = pgTable(
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
   (t) => [index('substack_posts_brand_idx').on(t.brandId, t.updatedAt)],
+);
+
+/** Novidades publicadas da plataforma (valem para todas as marcas). O rascunho nasce em lib/updates/drafts.ts; publicar copia o texto (editável) para cá. */
+export const platformUpdates = pgTable(
+  'platform_updates',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** Identifica o rascunho de origem (um rascunho só pode ser publicado uma vez). */
+    slug: text('slug').notNull(),
+    title: text('title').notNull(),
+    summary: text('summary').notNull().default(''),
+    slides: jsonb('slides').$type<UpdateSlide[]>().notNull().default(sql`'[]'::jsonb`),
+    publishedAt: timestamp('published_at').defaultNow().notNull(),
+    /** Último envio por e-mail para todos os usuários. */
+    emailedAt: timestamp('emailed_at'),
+    emailCount: integer('email_count').notNull().default(0),
+    createdBy: text('created_by').references(() => users.id, { onDelete: 'set null' }),
+  },
+  (t) => [uniqueIndex('platform_updates_slug_idx').on(t.slug), index('platform_updates_published_idx').on(t.publishedAt)],
 );

@@ -10,6 +10,8 @@ import { NAV } from './nav-config';
 import { GuideProvider, HelpButton } from './guia/guide-provider';
 import { NavLink } from './nav-link';
 import { ChatBubble } from './chat/bubble';
+import { UpdatesGate } from './novidades/slider';
+import { unseenUpdates } from '@/lib/updates/server';
 import { OrgSync } from './org-sync';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -29,6 +31,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const c = (await getCtx())!;
   // guias que este usuário já viu; se a leitura falhar, não mostra nada (melhor que atrapalhar o uso)
   const seen = await db.select({ key: onboardingSeen.key }).from(onboardingSeen).where(eq(onboardingSeen.userId, c.userId)).then((r) => r.map((x) => x.key)).catch(() => ['geral', 'posts', 'gerar', 'galeria', 'templates', 'roteiros', 'substack', 'personas', 'territorios', 'ideias', 'configuracoes', 'usuarios']);
+
+  // novidades que o usuário ainda não viu: só para quem já passou pelo tour de boas-vindas
+  const toShow = seen.includes('geral') ? await unseenUpdates(c.userId, seen) : [];
 
   return (
     <GuideProvider seen={seen}>
@@ -60,6 +65,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </aside>
       <MobileNav brandName={c.brandName} role={c.isBrandAdmin ? 'Administrador' : 'Membro'} />
       <section className="content">{children}</section>
+      <UpdatesGate updates={toShow} />
       <ChatBubble brandId={c.brandId} brandName={c.brandName} hasKey={!!process.env.ANTHROPIC_API_KEY || process.env.AI_MOCK === '1'} />
     </div>
     </GuideProvider>

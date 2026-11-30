@@ -1,4 +1,4 @@
-import { IconBoard, IconChat, IconBulb, IconHome, IconImage, IconMap, IconNewsletter, IconPosts, IconSettings, IconTarget, IconTemplates, IconUsers, IconVideo } from '../icons';
+import { IconBell, IconBoard, IconChat, IconBulb, IconHome, IconImage, IconMap, IconNewsletter, IconPosts, IconSettings, IconTarget, IconTemplates, IconUsers, IconVideo } from '../icons';
 
 export type NavItem = { href: string; label: string; icon: React.ReactNode; exclude?: string[]; /** outros caminhos que também deixam este item ativo */ also?: string[]; /** aparece na barra fixa do celular */ primary?: boolean; /** rótulo curto da barra do celular */ short?: string; /** ativo só no caminho exato (o Início) */ exact?: boolean };
 export type NavGroup = { label: string; items: NavItem[] };
@@ -8,6 +8,7 @@ export const NAV: NavGroup[] = [
   { label: 'Começar', items: [
     { href: '/admin/chat', label: 'Chat', short: 'Chat', icon: <IconChat />, primary: true },
     { href: '/admin', label: 'Início', icon: <IconHome />, exact: true, primary: true },
+    { href: '/admin/novidades', label: 'Novidades', icon: <IconBell /> },
   ] },
   { label: '1 · Planejar', items: [
     { href: '/admin/territorios', label: 'Territórios (temas)', short: 'Temas', icon: <IconMap /> },

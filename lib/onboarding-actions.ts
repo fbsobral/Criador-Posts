@@ -1,6 +1,6 @@
 'use server';
 
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { db } from '@/db';
 import { onboardingSeen } from '@/db/schema';
 import { getCtx } from '@/lib/ctx';
@@ -24,7 +24,7 @@ export async function resetGuides(): Promise<{ error?: string }> {
   const c = await getCtx();
   if (!c) return { error: 'Não autorizado' };
   try {
-    await db.delete(onboardingSeen).where(and(eq(onboardingSeen.userId, c.userId)));
+    await db.delete(onboardingSeen).where(and(eq(onboardingSeen.userId, c.userId), inArray(onboardingSeen.key, GUIDE_KEYS))); // só os guias: as novidades já vistas continuam vistas
     return {};
   } catch {
     return { error: 'Não foi possível reiniciar os guias.' };
