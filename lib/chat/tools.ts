@@ -21,7 +21,7 @@ import { POST as writeArticleRoute } from '@/app/api/substack/write/route';
 import type { Ask, Card } from './types';
 
 /**
- * As ferramentas da Pauta. Cada uma chama o que o app já tem (as mesmas rotas e ações das telas), com a mesma validação, os mesmos limites
+ * As ferramentas da assistente. Cada uma chama o que o app já tem (as mesmas rotas e ações das telas), com a mesma validação, os mesmos limites
  * diários e a mesma proteção por marca. Nada aqui reescreve a lógica de geração: o chat só decide quando e com que dados acioná-la.
  */
 

@@ -64,9 +64,9 @@ export default async function Inicio() {
       </div>
 
       <div className="card-surface home-next">
-        <div><b>Prefere conversar? Fale com a Pauta.</b>
-          <small>Conte o que você precisa em uma frase. Ela cria ideias, roteiros e artigos e organiza temas e públicos nos bastidores.</small></div>
-        <Link href="/admin/chat" className="btn primary">Conversar com a Pauta</Link>
+        <div><b>Prefere conversar? Fale com a Clara.</b>
+          <small>Conte o que você precisa em uma frase. A Clara cria ideias, roteiros e artigos e organiza temas e públicos nos bastidores.</small></div>
+        <Link href="/admin/chat" className="btn primary">Abrir o chat</Link>
       </div>
 
       {allDone && (

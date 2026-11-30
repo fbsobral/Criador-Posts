@@ -1,4 +1,7 @@
-/** Tipos do chat (Pauta), usados no servidor e no navegador. */
+/** Tipos do chat, usados no servidor e no navegador. */
+
+/** Nome da assistente (só o primeiro nome). */
+export const AGENT_NAME = 'Clara';
 
 /** Mensagem no formato que a API do Claude entende. O navegador guarda a conversa e devolve a cada pedido. */
 export type ApiBlock =

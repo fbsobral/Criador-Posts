@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ApiMsg, Ask, Card, ChatEvent } from '@/lib/chat/types';
+import { AGENT_NAME, type ApiMsg, type Ask, type Card, type ChatEvent } from '@/lib/chat/types';
 import { IconChat } from '../../icons';
 
 type VItem =
@@ -72,7 +72,7 @@ function AskView({ ask, answered, disabled, onAnswer }: { ask: Ask; answered?: s
   );
 }
 
-export function Chat({ brandId, brandName, firstName, hasKey }: { brandId: string; brandName: string; firstName: string; hasKey: boolean }) {
+export function Chat({ brandId, brandName, firstName, hasKey, onClose }: { brandId: string; brandName: string; firstName: string; hasKey: boolean; /** Quando o chat está no balão: mostra o botão de fechar. */ onClose?: () => void }) {
   const KEY = `pauta:v1:${brandId}`;
   const [view, setView] = useState<VItem[]>([]);
   const [api, setApi] = useState<ApiMsg[]>([]);
@@ -108,7 +108,7 @@ export function Chat({ brandId, brandName, firstName, hasKey }: { brandId: strin
       if (!r.ok || !r.body) {
         const j = await r.json().catch(() => ({}));
         if (j.reset) { setView([]); setApi([]); setErr('A conversa ficou fora de sincronia e recomeçou do zero. Pode mandar sua mensagem de novo.'); return; }
-        throw new Error(j.error || 'Não consegui falar com a Pauta agora.');
+        throw new Error(j.error || `Não consegui falar com a ${AGENT_NAME} agora.`);
       }
       const reader = r.body.getReader(), dec = new TextDecoder();
       let buf = '';
@@ -127,9 +127,9 @@ export function Chat({ brandId, brandName, firstName, hasKey }: { brandId: strin
         let i: number;
         while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (line) { try { handle(JSON.parse(line)); } catch { /* linha incompleta */ } } }
       }
-      if (!finished) setErr('A conexão caiu antes de a Pauta terminar. O que ela já criou está na plataforma; toque em "Tentar de novo" para continuar.');
+      if (!finished) setErr(`A conexão caiu antes de a ${AGENT_NAME} terminar. O que ela já criou está na plataforma; toque em "Tentar de novo" para continuar.`);
     } catch (e) {
-      if ((e as Error).name === 'AbortError') setErr('Você parou de esperar. Se a Pauta já tinha começado a criar algo, vai aparecer na plataforma.');
+      if ((e as Error).name === 'AbortError') setErr(`Você parou de esperar. Se a ${AGENT_NAME} já tinha começado a criar algo, vai aparecer na plataforma.`);
       else setErr(e instanceof Error ? e.message : 'Algo deu errado.');
     } finally { setBusy(false); setStatus(''); abort.current = null; }
   }, []);
@@ -149,15 +149,16 @@ export function Chat({ brandId, brandName, firstName, hasKey }: { brandId: strin
     <div className="pauta">
       <header className="pauta-head">
         <span className="pauta-av"><IconChat /></span>
-        <div><b>Pauta</b><small>Assistente de conteúdo de {brandName}</small></div>
+        <div><b>{AGENT_NAME}</b><small>Assistente de conteúdo de {brandName}</small></div>
         {view.length > 0 && <button type="button" className="btn small ghost" onClick={reset}>Nova conversa</button>}
+        {onClose && <button type="button" className="btn small ghost" onClick={onClose} aria-label="Fechar o chat">✕</button>}
       </header>
 
       <div className="pauta-scroll">
         <div className="pauta-col">
           {view.length === 0 && (
             <div className="pauta-empty">
-              <h1>{firstName ? `Oi, ${firstName}!` : 'Oi!'} Eu sou a Pauta.</h1>
+              <h1>{firstName ? `Oi, ${firstName}!` : 'Oi!'} Eu sou a {AGENT_NAME}.</h1>
               <p>Me conte o que você precisa e eu cuido do resto: ideias, roteiros de vídeo, artigos. Se faltar alguma informação sobre a sua marca ou o seu público, eu pergunto e já deixo tudo organizado.</p>
               {!hasKey && <div className="notice err">A IA ainda não está configurada neste servidor.</div>}
               <div className="pauta-starters">{STARTERS.map((s) => <button key={s} type="button" className="pauta-opt" onClick={() => send(s)} disabled={busy || !hasKey}>{s}</button>)}</div>
@@ -178,7 +179,7 @@ export function Chat({ brandId, brandName, firstName, hasKey }: { brandId: strin
       <form className="pauta-composer" onSubmit={(e) => { e.preventDefault(); send(text); }}>
         <div className="pauta-col">
           <div className="pauta-input">
-            <textarea ref={box} rows={1} value={text} onChange={(e) => setText(e.target.value)} placeholder={lastAsk ? 'Escolha uma opção acima ou escreva a sua resposta…' : 'Escreva ou fale o que você quer criar…'} aria-label="Mensagem para a Pauta" maxLength={4000} disabled={!hasKey}
+            <textarea ref={box} rows={1} value={text} onChange={(e) => setText(e.target.value)} placeholder={lastAsk ? 'Escolha uma opção acima ou escreva a sua resposta…' : 'Escreva ou fale o que você quer criar…'} aria-label={`Mensagem para a ${AGENT_NAME}`} maxLength={4000} disabled={!hasKey}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text); } }} />
             <button type="submit" className="btn primary pauta-send" disabled={busy || !text.trim() || !hasKey} aria-label="Enviar">Enviar</button>
           </div>

@@ -6,7 +6,7 @@ export type NavGroup = { label: string; items: NavItem[] };
 /** Menu do admin, na ordem do trabalho: começar pelo Início, planejar (temas e ideias), criar (posts, roteiros, artigos) e, por fim, marca e produção. Uma única fonte para a barra lateral (desktop) e para a barra + folha "Menu" (celular). */
 export const NAV: NavGroup[] = [
   { label: 'Começar', items: [
-    { href: '/admin/chat', label: 'Pauta (conversar)', short: 'Pauta', icon: <IconChat />, primary: true },
+    { href: '/admin/chat', label: 'Chat', short: 'Chat', icon: <IconChat />, primary: true },
     { href: '/admin', label: 'Início', icon: <IconHome />, exact: true, primary: true },
   ] },
   { label: '1 · Planejar', items: [

@@ -2,7 +2,7 @@ import { getCtx } from '@/lib/ctx';
 import { currentUser } from '@clerk/nextjs/server';
 import { Chat } from './chat';
 
-export const metadata = { title: 'Pauta' };
+export const metadata = { title: 'Chat' };
 
 export default async function ChatPage() {
   const c = (await getCtx())!;
