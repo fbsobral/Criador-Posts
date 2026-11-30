@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { IconMore } from '../icons';
-import { NAV, isActive } from './nav-config';
+import { isActive, navFor } from './nav-config';
 
 /** Menu do celular: barra fixa com os 4 atalhos principais + "Menu", que abre uma folha com todas as seções agrupadas. */
-export function MobileNav({ brandName, role }: { brandName: string; role: string }) {
+export function MobileNav({ brandName, role, platformAdmin = false }: { brandName: string; role: string; platformAdmin?: boolean }) {
   const path = usePathname();
+  const NAV = navFor(platformAdmin);
   const [open, setOpen] = useState(false);
   const sheet = useRef<HTMLDivElement>(null);
   const all = NAV.flatMap((g) => g.items);

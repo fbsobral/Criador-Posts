@@ -1,7 +1,35 @@
 import { headers } from 'next/headers';
+import { getSecret, getSetting } from '@/lib/platform-settings';
 
-/** Envio de e-mail pelo Resend (https://resend.com). Precisa de RESEND_API_KEY e EMAIL_FROM (ex.: "Criador de Posts <novidades@seudominio.com>", com o domínio verificado no Resend). */
-export const emailConfigured = () => !!process.env.RESEND_API_KEY && !!process.env.EMAIL_FROM;
+/**
+ * Envio de e-mail pelo Resend (https://resend.com). A chave e o remetente são configurados na tela Administração (ficam no banco, a chave criptografada);
+ * se não houver nada lá, vale o que estiver em RESEND_API_KEY e EMAIL_FROM no servidor.
+ */
+export const EMAIL_KEY = 'email.resend_api_key';
+export const EMAIL_FROM_KEY = 'email.from';
+
+export type EmailConfig = { apiKey: string; from: string };
+export type EmailStatus = { configured: boolean; source: 'admin' | 'env' | 'none'; from: string; keyHint: string; keyUnreadable: boolean };
+
+export async function emailStatus(): Promise<EmailStatus> {
+  const [stored, fromDb] = await Promise.all([getSecret(EMAIL_KEY), getSetting(EMAIL_FROM_KEY)]);
+  const apiKey = stored || process.env.RESEND_API_KEY || '';
+  const from = fromDb || process.env.EMAIL_FROM || '';
+  const fromAdmin = !!(stored || fromDb);
+  return {
+    configured: !!apiKey && !!from, source: apiKey || from ? (fromAdmin ? 'admin' : 'env') : 'none',
+    from, keyHint: apiKey ? `••••${apiKey.slice(-4)}` : '', keyUnreadable: stored === null && !process.env.RESEND_API_KEY,
+  };
+}
+
+export async function emailConfig(): Promise<EmailConfig | null> {
+  const [stored, fromDb] = await Promise.all([getSecret(EMAIL_KEY), getSetting(EMAIL_FROM_KEY)]);
+  const apiKey = stored || process.env.RESEND_API_KEY || '', from = fromDb || process.env.EMAIL_FROM || '';
+  return apiKey && from ? { apiKey, from } : null;
+}
+export const emailConfigured = async () => !!(await emailConfig());
+
+export const NOT_CONFIGURED = 'O envio de e-mail ainda não está configurado. Configure em Administração.';
 
 export type Mail = { to: string; subject: string; html: string; text: string };
 
@@ -18,15 +46,16 @@ export async function appUrl(): Promise<string> {
 
 /** Envia em lotes de 100. Para no primeiro erro e diz quantos já saíram. */
 export async function sendMail(mails: Mail[]): Promise<{ sent: number; error?: string }> {
-  if (!emailConfigured()) return { sent: 0, error: 'O envio de e-mail ainda não está configurado neste servidor (faltam RESEND_API_KEY e EMAIL_FROM).' };
+  const cfg = await emailConfig();
+  if (!cfg) return { sent: 0, error: NOT_CONFIGURED };
   let sent = 0;
   for (let i = 0; i < mails.length; i += 100) {
     const chunk = mails.slice(i, i + 100);
     try {
       const r = await fetch('https://api.resend.com/emails/batch', {
         method: 'POST',
-        headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-        body: JSON.stringify(chunk.map((m) => ({ from: process.env.EMAIL_FROM, to: [m.to], subject: m.subject, html: m.html, text: m.text }))),
+        headers: { authorization: `Bearer ${cfg.apiKey}`, 'content-type': 'application/json' },
+        body: JSON.stringify(chunk.map((m) => ({ from: cfg.from, to: [m.to], subject: m.subject, html: m.html, text: m.text }))),
       });
       if (!r.ok) {
         const j = (await r.json().catch(() => ({}))) as { message?: string };

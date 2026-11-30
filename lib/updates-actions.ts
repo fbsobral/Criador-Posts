@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { db } from '@/db';
 import { onboardingSeen, platformUpdates, users } from '@/db/schema';
 import { getCtx } from '@/lib/ctx';
-import { appUrl, emailConfigured, sendMail } from '@/lib/email';
+import { NOT_CONFIGURED, appUrl, emailConfigured, sendMail } from '@/lib/email';
 import { updateEmail } from '@/lib/updates/email';
 import { seenKey, type UpdateSlide } from '@/lib/updates/types';
 
@@ -50,7 +50,7 @@ export async function unpublishUpdate(id: string): Promise<Result> {
 /** Envia o e-mail: "test" só para quem está logado; "all" para todos os usuários com e-mail cadastrado (uma vez por pessoa). */
 export async function sendUpdateEmail(id: string, mode: 'test' | 'all'): Promise<Result & { sent?: number }> {
   let c; try { c = await platformAdmin(); } catch (e) { return { error: (e as Error).message }; }
-  if (!emailConfigured()) return { error: 'O envio de e-mail ainda não está configurado neste servidor (faltam RESEND_API_KEY e EMAIL_FROM).' };
+  if (!(await emailConfigured())) return { error: NOT_CONFIGURED };
   const [u] = await db.select().from(platformUpdates).where(eq(platformUpdates.id, id));
   if (!u) return { error: 'Novidade não encontrada.' };
   const mail = updateEmail(u, await appUrl());
@@ -81,4 +81,17 @@ export async function markUpdatesSeen(ids: string[]): Promise<Result> {
     await db.insert(onboardingSeen).values(clean.map((id) => ({ userId: c.userId, key: seenKey(id) }))).onConflictDoNothing();
     return {};
   } catch { return { error: 'Não foi possível salvar.' }; }
+}
+
+/** Manda para o super-admin, antes de publicar, o e-mail como ficaria (com o texto que está na tela, mesmo editado). */
+export async function sendDraftTest(input: { title: string; summary: string; slides: UpdateSlide[] }): Promise<Result> {
+  let c; try { c = await platformAdmin(); } catch (e) { return { error: (e as Error).message }; }
+  if (!(await emailConfigured())) return { error: NOT_CONFIGURED };
+  const title = str(input.title, 120), slides = cleanSlides(input.slides);
+  if (!title || !slides.length) return { error: 'Preencha o título e pelo menos um passo.' };
+  const [me] = await db.select({ email: users.email }).from(users).where(eq(users.id, c.userId));
+  if (!me?.email) return { error: 'Não encontrei o seu e-mail para o teste.' };
+  const mail = updateEmail({ title, summary: str(input.summary, 500), slides }, await appUrl());
+  const r = await sendMail([{ to: me.email, ...mail, subject: `[Teste] ${mail.subject}`.slice(0, 150) }]);
+  return r.error ? { error: r.error } : { ok: `E-mail de teste enviado para ${me.email}. Confira a caixa de entrada (e o spam).` };
 }

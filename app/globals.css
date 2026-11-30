@@ -1624,3 +1624,4 @@ details.vd-more { border: 0; background: transparent; box-shadow: none; padding:
 .up-admin-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .up-admin-row .muted { flex: 1 1 200px; font-size: 13px; }
 .up-modal { max-width: 640px; } .up-edit-slide { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .up-edit-head { display: flex; align-items: center; justify-content: space-between; }
+.up-foot-l { display: flex; gap: 8px; flex-wrap: wrap; } .plat-card { max-width: 720px; display: flex; flex-direction: column; gap: 4px; } .plat-card .field { margin: 6px 0; }

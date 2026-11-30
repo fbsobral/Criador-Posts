@@ -6,7 +6,7 @@ import { onboardingSeen } from '@/db/schema';
 import { getCtx } from '@/lib/ctx';
 import { IconSpark } from '../icons';
 import { MobileNav } from './mobile-nav';
-import { NAV } from './nav-config';
+import { navFor } from './nav-config';
 import { GuideProvider, HelpButton } from './guia/guide-provider';
 import { NavLink } from './nav-link';
 import { ChatBubble } from './chat/bubble';
@@ -54,7 +54,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <span className="av">{c.brandName.slice(0, 1).toUpperCase()}</span>
             <div style={{ minWidth: 0 }}><b>{c.brandName}</b><small>{c.isBrandAdmin ? 'Administrador' : 'Membro'}</small></div>
           </div>
-          {NAV.map((g) => (
+          {navFor(c.isPlatformAdmin).map((g) => (
             <div key={g.label} style={{ display: 'contents' }}>
               <div className="nav-label">{g.label}</div>
               {g.items.map((it) => <NavLink key={it.href} href={it.href} icon={it.icon} exclude={it.exclude} also={it.also} exact={it.exact}>{it.label}</NavLink>)}
@@ -63,7 +63,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </nav>
         <div className="side-bottom"><HelpButton /><UserButton showName /></div>
       </aside>
-      <MobileNav brandName={c.brandName} role={c.isBrandAdmin ? 'Administrador' : 'Membro'} />
+      <MobileNav brandName={c.brandName} role={c.isBrandAdmin ? 'Administrador' : 'Membro'} platformAdmin={c.isPlatformAdmin} />
       <section className="content">{children}</section>
       <UpdatesGate updates={toShow} />
       <ChatBubble brandId={c.brandId} brandName={c.brandName} hasKey={!!process.env.ANTHROPIC_API_KEY || process.env.AI_MOCK === '1'} />

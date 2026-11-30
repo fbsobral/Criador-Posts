@@ -211,6 +211,13 @@
       "when": 1796037901314,
       "tag": "0029_platform_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796038451356,
+      "tag": "0030_platform_settings",
+      "breakpoints": true
     }
   ]
 }
