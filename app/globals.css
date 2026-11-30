@@ -1554,3 +1554,44 @@ textarea[data-voice], input[data-voice] { padding-right: 40px; }
 details.vd-more { border: 0; background: transparent; box-shadow: none; padding: 0; margin: 0; } .vd-more summary { display: block; padding: 6px 10px; border: 0; background: transparent; box-shadow: none; }
 .vd-copy summary.vd-tb { display: inline-flex; font: inherit; font-size: 13.5px; font-weight: 600; padding: 7px 9px; color: var(--ink); } .vd-copy summary.vd-tb span { font-size: 13.5px; }
 .vd-cap { margin-bottom: 14px; } #tags.vd-capbox { min-height: 44px; }
+
+/* ===== Pauta: o chat ===== */
+.content:has(.pauta) { padding: 0; overflow: hidden; }
+.pauta { height: 100%; display: flex; flex-direction: column; background: var(--bg); }
+.pauta-head { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: #fff; }
+.pauta-head > div { flex: 1; min-width: 0; } .pauta-head b { font-family: var(--font-head); font-size: 17px; display: block; } .pauta-head small { color: var(--muted); font-size: 12.5px; }
+.pauta-av { width: 38px; height: 38px; border-radius: 12px; background: var(--primary); color: #fff; display: grid; place-items: center; flex: none; } .pauta-av svg { width: 20px; height: 20px; }
+.pauta-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 16px 10px; }
+.pauta-col { max-width: 780px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 14px; }
+.pauta-empty { padding: 7vh 4px 0; } .pauta-empty h1 { font-size: 28px; margin: 0 0 10px; } .pauta-empty p { font-size: 16px; line-height: 1.6; color: var(--ink-2); margin: 0 0 18px; max-width: 620px; }
+.pauta-starters { display: flex; flex-wrap: wrap; gap: 8px; }
+.pauta-msg { display: flex; gap: 10px; align-items: flex-start; } .pauta-msg.me { justify-content: flex-end; }
+.pauta-mini { width: 28px; height: 28px; border-radius: 9px; background: #FFE9DB; color: var(--primary); display: grid; place-items: center; flex: none; margin-top: 2px; } .pauta-mini svg { width: 16px; height: 16px; }
+.pauta-bubble { max-width: min(640px, 100%); padding: 11px 15px; border-radius: 16px; font-size: 15.5px; line-height: 1.6; background: #fff; border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pauta-msg.me .pauta-bubble { background: var(--primary); border-color: var(--primary); color: #fff; border-bottom-right-radius: 5px; }
+.pauta-bubble.rich { white-space: normal; border-bottom-left-radius: 5px; } .pauta-bubble.rich p { margin: 0 0 .6em; } .pauta-bubble.rich p:last-child, .pauta-bubble.rich ul:last-child, .pauta-bubble.rich ol:last-child { margin-bottom: 0; } .pauta-bubble.rich ul, .pauta-bubble.rich ol { margin: 0 0 .6em; padding-left: 1.3em; } .pauta-bubble.rich li { margin-bottom: .25em; }
+.pauta-bubble.working { color: var(--ink-2); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pauta-cards { display: flex; flex-direction: column; gap: 10px; margin-left: 38px; }
+.pauta-card { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--primary); border-radius: 12px; padding: 12px 15px; display: flex; flex-direction: column; gap: 4px; max-width: 640px; }
+.pauta-card.k-roteiro { border-left-color: #2196F3; } .pauta-card.k-artigo { border-left-color: #8B5CF6; } .pauta-card.k-ideia { border-left-color: #FFB02E; } .pauta-card.k-publico { border-left-color: #1F9D6B; } .pauta-card.k-tema { border-left-color: #14B8A6; } .pauta-card.k-marca { border-left-color: #64748B; }
+.pauta-card-kind { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); } .pauta-card-title { font-family: var(--font-head); font-size: 15.5px; line-height: 1.35; } .pauta-card-sub { font-size: 13px; color: var(--ink-2); }
+.pauta-card-body { font-size: 15px; line-height: 1.65; white-space: pre-wrap; margin-top: 6px; overflow-wrap: anywhere; } .pauta-card-body.clamp { max-height: 7.6em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.pauta-card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; } .pauta-card-actions .btn { text-decoration: none; }
+.pauta-ask { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
+.pauta-ask-q { background: #fff; border: 1px solid var(--line); border-radius: 16px; border-bottom-left-radius: 5px; padding: 11px 15px; font-size: 15.5px; line-height: 1.55; align-self: flex-start; }
+.pauta-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.pauta-opt { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #F3D3BF; background: #FFF7F1; color: #8F3507; font: inherit; font-size: 14.5px; font-weight: 600; padding: 9px 15px; border-radius: 99px; cursor: pointer; text-align: left; }
+.pauta-opt:hover:not(:disabled) { background: #FFEBDD; border-color: var(--primary); } .pauta-opt:disabled { cursor: default; opacity: .55; } .pauta-opt.on { background: var(--primary); border-color: var(--primary); color: #fff; opacity: 1; }
+.pauta-box { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid currentColor; display: inline-grid; place-items: center; font-size: 11px; line-height: 1; }
+.pauta-ask-hint { font-size: 12.5px; color: var(--muted); }
+.pauta-err { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.pauta-composer { padding: 8px 16px 18px; background: linear-gradient(transparent, var(--bg) 30%); }
+.pauta-input { display: flex; gap: 10px; align-items: flex-end; background: #fff; border: 1.5px solid var(--line-2); border-radius: 18px; padding: 8px 8px 8px 12px; box-shadow: 0 6px 22px rgba(0,0,0,.06); }
+.pauta-input:focus-within { border-color: var(--primary); }
+.pauta-input textarea { flex: 1; min-width: 0; border: 0; outline: 0; resize: none; background: transparent; font: inherit; font-size: 16px; line-height: 1.5; padding: 7px 4px; max-height: 180px; box-shadow: none; }
+.pauta-send { border-radius: 12px; flex: none; }
+@media (max-width: 900px) {
+  .content:has(.pauta) { padding: 0 0 72px; }
+  .pauta-head { padding: 10px 14px; } .pauta-scroll { padding: 16px 12px 8px; } .pauta-composer { padding: 6px 10px 12px; }
+  .pauta-empty h1 { font-size: 23px; } .pauta-cards { margin-left: 0; } .pauta-bubble { font-size: 15px; }
+}

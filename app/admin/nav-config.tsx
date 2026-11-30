@@ -1,4 +1,4 @@
-import { IconBoard, IconBulb, IconHome, IconImage, IconMap, IconNewsletter, IconPosts, IconSettings, IconTarget, IconTemplates, IconUsers, IconVideo } from '../icons';
+import { IconBoard, IconChat, IconBulb, IconHome, IconImage, IconMap, IconNewsletter, IconPosts, IconSettings, IconTarget, IconTemplates, IconUsers, IconVideo } from '../icons';
 
 export type NavItem = { href: string; label: string; icon: React.ReactNode; exclude?: string[]; /** outros caminhos que também deixam este item ativo */ also?: string[]; /** aparece na barra fixa do celular */ primary?: boolean; /** rótulo curto da barra do celular */ short?: string; /** ativo só no caminho exato (o Início) */ exact?: boolean };
 export type NavGroup = { label: string; items: NavItem[] };
@@ -6,10 +6,11 @@ export type NavGroup = { label: string; items: NavItem[] };
 /** Menu do admin, na ordem do trabalho: começar pelo Início, planejar (temas e ideias), criar (posts, roteiros, artigos) e, por fim, marca e produção. Uma única fonte para a barra lateral (desktop) e para a barra + folha "Menu" (celular). */
 export const NAV: NavGroup[] = [
   { label: 'Começar', items: [
+    { href: '/admin/chat', label: 'Pauta (conversar)', short: 'Pauta', icon: <IconChat />, primary: true },
     { href: '/admin', label: 'Início', icon: <IconHome />, exact: true, primary: true },
   ] },
   { label: '1 · Planejar', items: [
-    { href: '/admin/territorios', label: 'Territórios (temas)', short: 'Temas', icon: <IconMap />, primary: true },
+    { href: '/admin/territorios', label: 'Territórios (temas)', short: 'Temas', icon: <IconMap /> },
     { href: '/admin/ideias', label: 'Ideias de conteúdo', short: 'Ideias', icon: <IconBulb />, primary: true },
     { href: '/admin/personas', label: 'Personas (opcional)', icon: <IconTarget /> },
   ] },
