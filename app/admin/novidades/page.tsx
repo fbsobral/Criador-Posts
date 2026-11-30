@@ -17,5 +17,5 @@ export default async function NovidadesPage() {
   const taken = new Set(rows.map((r) => r.slug));
   const drafts = c.isPlatformAdmin ? DRAFTS.filter((d) => !taken.has(d.slug)) : [];
   const [{ n }] = c.isPlatformAdmin ? await db.select({ n: count() }).from(users).where(isNotNull(users.email)) : [{ n: 0 }];
-  return <div className="page novidades"><UpdatesView published={published} drafts={drafts} isAdmin={c.isPlatformAdmin} recipients={n} emailReady={emailConfigured()} /></div>;
+  return <div className="page novidades"><UpdatesView published={published} drafts={drafts} isAdmin={c.isPlatformAdmin} recipients={n} emailReady={await emailConfigured()} /></div>;
 }

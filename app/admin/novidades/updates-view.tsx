@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { publishUpdate, sendUpdateEmail, unpublishUpdate } from '@/lib/updates-actions';
+import Link from 'next/link';
+import { publishUpdate, sendDraftTest, sendUpdateEmail, unpublishUpdate } from '@/lib/updates-actions';
 import type { PublishedUpdate, UpdateDraft, UpdateSlide } from '@/lib/updates/types';
 import { UpdatesSlider } from './slider';
 
@@ -16,6 +17,7 @@ function Steps({ slides }: { slides: UpdateSlide[] }) {
 export function UpdatesView({ published, drafts, isAdmin, recipients, emailReady }: { published: PublishedUpdate[]; drafts: UpdateDraft[]; isAdmin: boolean; recipients: number; emailReady: boolean }) {
   const [replay, setReplay] = useState<PublishedUpdate | null>(null);
   const [editing, setEditing] = useState<UpdateDraft | null>(null);
+  const [preview, setPreview] = useState<UpdateDraft | null>(null);
   return (
     <>
       <div className="page-head"><div><h1>Novidades</h1><p>O que mudou na plataforma, em linguagem simples.</p></div></div>
@@ -38,7 +40,7 @@ export function UpdatesView({ published, drafts, isAdmin, recipients, emailReady
         <>
           <div className="section-title" style={{ marginTop: 28 }}><h2>Rascunhos</h2><span className="pill dark">super-admin</span></div>
           <p className="muted" style={{ margin: '0 0 12px' }}>Os rascunhos são preparados pela Claude depois de combinarmos o que vale contar. Revise, ajuste o texto se quiser e publique.</p>
-          {!emailReady && <div className="notice warn" style={{ marginBottom: 12 }}>O envio por e-mail ainda não está ligado neste servidor. Para ligar, configure as variáveis <b>RESEND_API_KEY</b> e <b>EMAIL_FROM</b> (domínio verificado no Resend). Publicar e o slider funcionam sem isso.</div>}
+          {!emailReady && <div className="notice warn" style={{ marginBottom: 12 }}>O envio por e-mail ainda não está configurado. <Link href="/admin/plataforma" className="vd-link">Configurar em Administração</Link>. Publicar e o slider funcionam sem isso.</div>}
           {drafts.length === 0 && <div className="card-surface up-empty">Nenhum rascunho no momento.</div>}
           <div className="up-list">
             {drafts.map((d) => (
@@ -47,7 +49,7 @@ export function UpdatesView({ published, drafts, isAdmin, recipients, emailReady
                 <h2>{d.title}</h2>
                 <p className="up-sum">{d.summary}</p>
                 <Steps slides={d.slides} />
-                <div className="row-actions"><button type="button" className="btn primary small" onClick={() => setEditing(d)}>Revisar e publicar</button></div>
+                <DraftActions draft={d} emailReady={emailReady} onPreview={() => setPreview(d)} onPublish={() => setEditing(d)} />
               </article>
             ))}
           </div>
@@ -55,7 +57,25 @@ export function UpdatesView({ published, drafts, isAdmin, recipients, emailReady
       )}
 
       {replay && <UpdatesSlider updates={[replay]} onClose={() => setReplay(null)} showAllLink={false} />}
-      {editing && <PublishModal key={editing.slug} draft={editing} onClose={() => setEditing(null)} />}
+      {preview && <UpdatesSlider updates={[{ id: 'previa', title: preview.title, summary: preview.summary, slides: preview.slides }]} onClose={() => setPreview(null)} showAllLink={false} />}
+      {editing && <PublishModal key={editing.slug} draft={editing} emailReady={emailReady} onClose={() => setEditing(null)} />}
+    </>
+  );
+}
+
+/** Botões do rascunho: ver o slider como o usuário veria, receber o e-mail de teste e publicar. */
+function DraftActions({ draft, emailReady, onPreview, onPublish }: { draft: UpdateDraft; emailReady: boolean; onPreview: () => void; onPublish: () => void }) {
+  const [msg, setMsg] = useState<{ ok?: string; error?: string }>({});
+  const [pending, start] = useTransition();
+  return (
+    <>
+      <div className="row-actions">
+        <button type="button" className="btn small" onClick={onPreview}>Ver como slider</button>
+        <button type="button" className="btn small" disabled={pending || !emailReady} onClick={() => start(async () => setMsg(await sendDraftTest(draft)))} title={emailReady ? 'Manda o e-mail só para você' : 'Configure o envio de e-mail em Administração'}>{pending ? 'Enviando…' : 'Enviar teste para mim'}</button>
+        <button type="button" className="btn primary small" onClick={onPublish}>Revisar e publicar</button>
+      </div>
+      {msg.ok && <div className="notice ok">{msg.ok}</div>}
+      {msg.error && <div className="notice err">{msg.error}</div>}
     </>
   );
 }
@@ -83,13 +103,14 @@ function AdminBar({ u, recipients, emailReady }: { u: PublishedUpdate; recipient
   );
 }
 
-function PublishModal({ draft, onClose }: { draft: UpdateDraft; onClose: () => void }) {
+function PublishModal({ draft, emailReady, onClose }: { draft: UpdateDraft; emailReady: boolean; onClose: () => void }) {
   const router = useRouter();
   const [title, setTitle] = useState(draft.title);
   const [summary, setSummary] = useState(draft.summary);
   const [slides, setSlides] = useState<UpdateSlide[]>(draft.slides);
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({});
   const [pending, start] = useTransition();
+  const [showSlider, setShowSlider] = useState(false);
   const set = (i: number, p: Partial<UpdateSlide>) => setSlides((l) => l.map((s, k) => (k === i ? { ...s, ...p } : s)));
   const publish = () => start(async () => {
     const r = await publishUpdate({ slug: draft.slug, title, summary, slides });
@@ -115,7 +136,14 @@ function PublishModal({ draft, onClose }: { draft: UpdateDraft; onClose: () => v
           {msg.error && <div className="notice err">{msg.error}</div>}
           {msg.ok && <div className="notice ok">{msg.ok}</div>}
         </div>
-        <footer><span className="muted">Depois de publicar, você pode enviar por e-mail.</span><button type="button" className="btn primary" disabled={pending || !title.trim()} onClick={publish}>{pending ? 'Publicando…' : 'Publicar'}</button></footer>
+        <footer>
+          <span className="up-foot-l">
+            <button type="button" className="btn small" onClick={() => setShowSlider(true)} disabled={!title.trim() || !slides.some((s) => s.title.trim() && s.body.trim())}>Ver como slider</button>
+            <button type="button" className="btn small" disabled={pending || !emailReady || !title.trim()} onClick={() => start(async () => setMsg(await sendDraftTest({ title, summary, slides })))} title={emailReady ? 'Manda o e-mail, com o texto que está aqui, só para você' : 'Configure o envio de e-mail em Administração'}>Enviar teste para mim</button>
+          </span>
+          <button type="button" className="btn primary" disabled={pending || !title.trim()} onClick={publish}>{pending ? 'Aguarde…' : 'Publicar'}</button>
+        </footer>
+        {showSlider && <UpdatesSlider updates={[{ id: 'previa', title, summary, slides: slides.filter((s) => s.title.trim() && s.body.trim()) }]} onClose={() => setShowSlider(false)} showAllLink={false} />}
       </div>
     </div>
   );

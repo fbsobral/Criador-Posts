@@ -439,3 +439,11 @@ export const platformUpdates = pgTable(
   },
   (t) => [uniqueIndex('platform_updates_slug_idx').on(t.slug), index('platform_updates_published_idx').on(t.publishedAt)],
 );
+
+/** Configurações da plataforma que o super-admin edita na tela (ex.: o envio de e-mail). Segredos ficam criptografados (ver lib/secrets.ts). */
+export const platformSettings = pgTable('platform_settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  updatedBy: text('updated_by').references(() => users.id, { onDelete: 'set null' }),
+});

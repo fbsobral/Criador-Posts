@@ -18,6 +18,7 @@ export const IconSwap = () => (<svg {...base}><path d="M7 4L3 8l4 4" /><path d="
 export const IconText = () => (<svg {...base}><path d="M4 7h16M4 12h16M4 17h10" /></svg>);
 
 export const IconBell = () => (<svg {...base}><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9z" /><path d="M10 19a2 2 0 0 0 4 0" /></svg>);
+export const IconShield = () => (<svg {...base}><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" /><path d="M9 12l2 2 4-4" /></svg>);
 export const IconChat = () => (<svg {...base}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 11h7M8.5 14h4" /></svg>);
 export const IconVideo = () => (<svg {...base}><rect x="3" y="5" width="13" height="14" rx="3" /><path d="M16 10l5-3v10l-5-3" /></svg>);
 export const IconUp = () => (<svg {...base}><path d="M6 15l6-6 6 6" /></svg>);
