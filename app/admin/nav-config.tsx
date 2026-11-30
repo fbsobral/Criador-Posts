@@ -24,7 +24,7 @@ export const NAV: NavGroup[] = [
     { href: '/admin/videos/esteira', label: 'Esteira de produção', icon: <IconBoard /> },
     { href: '/admin/templates', label: 'Templates', icon: <IconTemplates /> },
     { href: '/admin/galeria', label: 'Imagens', icon: <IconImage /> },
-    { href: '/admin/configuracoes', label: 'Configurações da marca', icon: <IconSettings /> },
+    { href: '/admin/configuracoes', label: 'Configurações', icon: <IconSettings /> },
     { href: '/admin/usuarios', label: 'Usuários', icon: <IconUsers /> },
   ] },
 ];
