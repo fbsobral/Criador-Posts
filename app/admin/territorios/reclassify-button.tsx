@@ -7,7 +7,7 @@ import { ESTIMATED_COST_PER_SCORED } from '@/lib/priority';
 
 export type ReclassifyScope = { scope: 'all' } | { scope: 'persona'; personaId: string } | { scope: 'node'; nodeId: string };
 
-/** Reclassifica o score dos territórios do escopo (marca toda, um mapa ou um território e seus filhos). Pede confirmação e mostra o custo estimado. */
+/** Reclassifica o score dos assuntos do escopo (marca toda, um mapa ou um assunto e seus filhos). Pede confirmação e mostra o custo estimado. */
 export function ReclassifyButton({ target, count, label, className = 'btn small', disabled, onError }: {
   target: ReclassifyScope; count: number; label: string; className?: string; disabled?: boolean; onError?: (m: string) => void;
 }) {
@@ -16,7 +16,7 @@ export function ReclassifyButton({ target, count, label, className = 'btn small'
   const [msg, setMsg] = useState('');
 
   async function run() {
-    if (!confirm(`Reclassificar ${count} ${count === 1 ? 'território' : 'territórios'} com IA?\nIsso substitui os scores atuais (inclusive os que você ajustou à mão). Custo estimado: ${fmtUsd(0.01 + count * ESTIMATED_COST_PER_SCORED)}.`)) return;
+    if (!confirm(`Reclassificar ${count} ${count === 1 ? 'assunto' : 'assuntos'} com IA?\nIsso substitui os scores atuais (inclusive os que você ajustou à mão). Custo estimado: ${fmtUsd(0.01 + count * ESTIMATED_COST_PER_SCORED)}.`)) return;
     setBusy(true); setMsg('');
     try {
       const r = await fetch('/api/territories/score', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(target) });

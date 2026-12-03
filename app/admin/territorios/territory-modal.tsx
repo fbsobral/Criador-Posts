@@ -10,7 +10,7 @@ import { IconSpark } from '../../icons';
 
 type Choice = { id: string; mode: TerritoryMode; label: string; hint: string; count: number; depth: number };
 
-/** Gera territórios com IA em 2 passos: 1) o que gerar; 2) revisar o que entra no mapa. */
+/** Gera assuntos com IA em 2 passos: 1) o que gerar; 2) revisar o que entra no mapa. */
 export function TerritoryModal({ personas, initialPersona, parent, existingCount, hasKey, hasAbout, onClose }: {
   personas: { id: string; name: string }[]; /** persona em foco; 'publico' = tema macro (sem persona) */ initialPersona: string; parent: { id: string; name: string } | null; existingCount: number; hasKey: boolean; hasAbout: boolean; onClose: () => void;
 }) {
@@ -21,12 +21,12 @@ export function TerritoryModal({ personas, initialPersona, parent, existingCount
   const [pending, start] = useTransition();
   const choices: Choice[] = parent
     ? [
-      { id: 'kids', mode: 'expand', label: `Filhos de “${parent.name}”`, hint: 'Só o próximo nível abaixo deste território', count: 5, depth: 1 },
-      { id: 'sub', mode: 'expand', label: 'Subárvore deste território', hint: 'Filhos e netos, de uma vez', count: 4, depth: 2 },
+      { id: 'kids', mode: 'expand', label: `Filhos de “${parent.name}”`, hint: 'Só o próximo nível abaixo deste assunto', count: 5, depth: 1 },
+      { id: 'sub', mode: 'expand', label: 'Subárvore deste assunto', hint: 'Filhos e netos, de uma vez', count: 4, depth: 2 },
     ]
     : [
       { id: 'first', mode: 'first', label: 'Só o 1º nível', hint: 'As grandes áreas de interesse (ou de debate, no tema macro)', count: 6, depth: 1 },
-      { id: 'full', mode: 'full', label: 'Território completo', hint: 'Áreas, subtemas e tópicos (vários níveis)', count: 4, depth: 3 },
+      { id: 'full', mode: 'full', label: 'Assunto completo', hint: 'Áreas, subtemas e tópicos (vários níveis)', count: 4, depth: 3 },
     ];
   const [choice, setChoice] = useState(choices[0].id);
   const cur = choices.find((c) => c.id === choice) ?? choices[0];
@@ -65,7 +65,7 @@ export function TerritoryModal({ personas, initialPersona, parent, existingCount
     try {
       const r = await fetch('/api/territories/suggest', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ personaId: persona.id, parentId: parent?.id ?? null, mode: cur.mode, count, depth, instructions }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || 'Não foi possível sugerir territórios.');
+      if (!r.ok) throw new Error(j.error || 'Não foi possível sugerir assuntos.');
       setNodes(j.nodes); setOff(new Set()); setStep('review');
     } catch (e) { setErr(e instanceof Error ? e.message : 'Erro inesperado.'); } finally { setBusy(false); }
   }
@@ -77,9 +77,9 @@ export function TerritoryModal({ personas, initialPersona, parent, existingCount
 
   return (
     <div className="pe-overlay center" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="pe-modal" role="dialog" aria-modal="true" aria-label="Gerar territórios com IA">
+      <div className="pe-modal" role="dialog" aria-modal="true" aria-label="Gerar assuntos com IA">
         <header>
-          <h2>{step === 'ask' ? 'Gerar territórios com IA' : 'Revise os territórios sugeridos'}</h2>
+          <h2>{step === 'ask' ? 'Gerar assuntos com IA' : 'Revise os assuntos sugeridos'}</h2>
           <button type="button" className="btn small ghost" onClick={onClose} aria-label="Fechar">✕</button>
         </header>
         {step === 'ask' ? (
@@ -116,15 +116,15 @@ export function TerritoryModal({ personas, initialPersona, parent, existingCount
                 <summary>Instruções extras <span className="muted">(opcional)</span></summary>
                 <textarea rows={3} value={instructions} onChange={(e) => setInstructions(e.target.value)} maxLength={1200} placeholder="Ex.: Foque em quem ainda não tem reserva de emergência. Evite temas políticos." />
               </details>
-              <div className="notice info">{macro ? <>A IA pensa em <b>debates coletivos</b> que importam para a organização (considerando o <b>ICP</b> e <b>todas as personas</b>), em linguagem neutra. Depois você escolhe para quais personas <b>traduzir</b> cada tema, e</> : <>A IA <b>foca só nesta persona</b> e os temas já nascem ligados a ela. Ela</>} considera <b>tudo que já existe no mapa da marca</b>{existingCount > 0 ? <> ({existingCount} {existingCount === 1 ? 'território' : 'territórios'})</> : ''} para <b>não repetir</b> nada.</div>
-              {!hasAbout && <div className="notice warn">Você ainda não descreveu <b>o que a organização faz</b> (card no topo da página). Sem isso, os territórios ficam genéricos.</div>}
+              <div className="notice info">{macro ? <>A IA pensa em <b>debates coletivos</b> que importam para a organização (considerando o <b>ICP</b> e <b>todas as personas</b>), em linguagem neutra. Depois você escolhe para quais personas <b>traduzir</b> cada tema, e</> : <>A IA <b>foca só nesta persona</b> e os temas já nascem ligados a ela. Ela</>} considera <b>tudo que já existe no mapa da marca</b>{existingCount > 0 ? <> ({existingCount} {existingCount === 1 ? 'assunto' : 'assuntos'})</> : ''} para <b>não repetir</b> nada.</div>
+              {!hasAbout && <div className="notice warn">Você ainda não descreveu <b>o que a organização faz</b> (card no topo da página). Sem isso, os assuntos ficam genéricos.</div>}
               {!hasKey && <div className="notice warn">A IA não está configurada neste servidor (falta a <code>ANTHROPIC_API_KEY</code>).</div>}
-              {busy && <div className="notice info" role="status">A IA está montando os territórios. {cur.mode === 'full' ? 'O mapa completo leva cerca de 30 a 60 segundos' : 'Leva cerca de 10 a 30 segundos'}; mantenha esta janela aberta.</div>}
+              {busy && <div className="notice info" role="status">A IA está montando os assuntos. {cur.mode === 'full' ? 'O mapa completo leva cerca de 30 a 60 segundos' : 'Leva cerca de 10 a 30 segundos'}; mantenha esta janela aberta.</div>}
               {err && <div className="notice err">{err}</div>}
             </div>
             <footer>
               <span className="muted">≈ {fmtUsd(ESTIMATED_COST_TERRITORY_BASE + est * ESTIMATED_COST_PER_TERRITORY * (cur.mode === 'first' ? 3 : 1))} · nada é salvo antes da sua aprovação</span>
-              <button type="button" className="btn primary" onClick={suggest} disabled={busy || !hasKey}>{busy ? 'Gerando…' : <><IconSpark /> Gerar territórios</>}</button>
+              <button type="button" className="btn primary" onClick={suggest} disabled={busy || !hasKey}>{busy ? 'Gerando…' : <><IconSpark /> Gerar assuntos</>}</button>
             </footer>
           </>
         ) : (
@@ -145,7 +145,7 @@ export function TerritoryModal({ personas, initialPersona, parent, existingCount
               <button type="button" className="btn ghost" onClick={() => setStep('ask')}>← Voltar</button>
               <div className="row-actions">
                 <button type="button" className="btn" onClick={suggest} disabled={busy}>{busy ? 'Pensando…' : 'Sugerir outros'}</button>
-                <button type="button" className="btn primary" onClick={add} disabled={pending || selected === 0}>{pending ? 'Adicionando…' : `Adicionar ${selected} ${selected === 1 ? 'território' : 'territórios'} ao mapa`}</button>
+                <button type="button" className="btn primary" onClick={add} disabled={pending || selected === 0}>{pending ? 'Adicionando…' : `Adicionar ${selected} ${selected === 1 ? 'assunto' : 'assuntos'} ao mapa`}</button>
               </div>
             </footer>
           </>

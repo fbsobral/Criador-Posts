@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const [s] = await db.select({ icp: brandSettings.personaIcp, aud: brandSettings.aiAudience, pc: brandSettings.priorityConfig }).from(brandSettings).where(eq(brandSettings.brandId, c.brandId));
   const brand = await loadBrandProfile(c.brandId);
-  if (!(brand.about ?? '').trim()) return Response.json({ error: 'Descreva antes “o que a organização faz” (faixa no topo de Territórios): é a base dos critérios.' }, { status: 400 });
+  if (!(brand.about ?? '').trim()) return Response.json({ error: 'Descreva antes “o que a organização faz” (faixa no topo de Assuntos): é a base dos critérios.' }, { status: 400 });
   const people = await db.select({ name: personas.name, tagline: personas.tagline, data: personas.data }).from(personas).where(eq(personas.brandId, c.brandId)).limit(12);
   try {
     const criteria = await suggestCriteria({

@@ -143,7 +143,7 @@ export async function movePersonas(ids: string[], groupId: string | null): Promi
   return {};
 }
 
-/** Exclui várias personas (os territórios delas saem junto; as ideias ficam, sem persona). */
+/** Exclui várias personas (os assuntos delas saem junto; as ideias ficam, sem persona). */
 export async function deletePersonas(ids: string[]): Promise<{ error?: string }> {
   const c = await ctx();
   if (!ids.length) return {};

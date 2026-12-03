@@ -11,14 +11,14 @@ import { loadBrandProfile } from '@/lib/video-server';
 export const maxDuration = 120;
 const MAX_PERSONAS = 12;
 
-/** Traduz um território para o dia a dia de uma ou mais personas. Não grava: o usuário revisa antes. */
+/** Traduz um assunto para o dia a dia de uma ou mais personas. Não grava: o usuário revisa antes. */
 export async function POST(req: Request) {
   const c = await getCtx();
   if (!c) return Response.json({ error: 'Não autorizado' }, { status: 401 });
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const all = await loadTerritoryNodes(c.brandId);
   const me = all.find((n) => n.id === b?.territoryId);
-  if (!me) return Response.json({ error: 'Território não encontrado.' }, { status: 404 });
+  if (!me) return Response.json({ error: 'Assunto não encontrado.' }, { status: 404 });
   const ids = (Array.isArray(b?.personaIds) ? b.personaIds : []).filter((x): x is string => typeof x === 'string').slice(0, MAX_PERSONAS);
   if (!ids.length) return Response.json({ error: 'Escolha pelo menos uma persona.' }, { status: 400 });
   const people = await db.select().from(personas).where(and(eq(personas.brandId, c.brandId), inArray(personas.id, ids)));
@@ -32,6 +32,6 @@ export async function POST(req: Request) {
     });
     return Response.json({ items: r.items });
   } catch (e) {
-    return Response.json({ error: e instanceof AiError ? e.message : 'Não foi possível traduzir o território.' }, { status: e instanceof AiError && e.retryable ? 503 : 502 });
+    return Response.json({ error: e instanceof AiError ? e.message : 'Não foi possível traduzir o assunto.' }, { status: e instanceof AiError && e.retryable ? 503 : 502 });
   }
 }

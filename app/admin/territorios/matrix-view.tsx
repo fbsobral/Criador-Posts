@@ -10,7 +10,7 @@ import type { PersonaLite } from './mind-map';
 
 const initialsOf = (n: string) => n.replace(/,.*/, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
 
-/** Matriz território × persona: onde cada tema já tem ideias para cada persona e onde ainda há lacuna. Clicar numa dupla abre o gerador de ideias para ela. */
+/** Matriz assunto × persona: onde cada tema já tem ideias para cada persona e onde ainda há lacuna. Clicar numa dupla abre o gerador de ideias para ela. */
 export function MatrixView({ personas, nodes, ideaCounts, hasKey, hasAbout }: {
   personas: PersonaLite[]; nodes: TNode[]; /** "territoryId|personaId" → nº de ideias */ ideaCounts: Record<string, number>; hasKey: boolean; hasAbout: boolean;
 }) {
@@ -34,8 +34,8 @@ export function MatrixView({ personas, nodes, ideaCounts, hasKey, hasAbout }: {
   const done = rows.reduce((a, r) => a + personas.filter((p) => cell(r.node.id, p.id).ideas > 0).length, 0);
   const shownRows = onlyGaps ? rows.filter((r) => personas.some((p) => !cell(r.node.id, p.id).ideas)) : rows;
 
-  if (!nodes.length) return <div className="empty"><b>Ainda não há territórios</b><p>Crie temas no mapa (de uma persona ou macro) para ver a cobertura por persona.</p></div>;
-  if (!personas.length) return <div className="empty"><b>Ainda não há personas</b><p>Crie personas para ligá-las aos territórios.</p></div>;
+  if (!nodes.length) return <div className="empty"><b>Ainda não há assuntos</b><p>Crie temas no mapa (de uma persona ou macro) para ver a cobertura por persona.</p></div>;
+  if (!personas.length) return <div className="empty"><b>Ainda não há personas</b><p>Crie personas para ligá-las aos assuntos.</p></div>;
 
   return (
     <div className="tr-main">
@@ -53,12 +53,12 @@ export function MatrixView({ personas, nodes, ideaCounts, hasKey, hasAbout }: {
           <button type="button" className={`vd-chip${onlyGaps ? ' on' : ''}`} onClick={() => setOnlyGaps((v) => !v)}>Só com lacunas</button>
         </div>
       </div>
-      <p className="muted tr-sum">{done} de {total} duplas território × persona já têm ideias de conteúdo.</p>
+      <p className="muted tr-sum">{done} de {total} duplas assunto × persona já têm ideias de conteúdo.</p>
       {err && <div className="notice err" style={{ margin: '0 0 10px' }}>{err}</div>}
       <div className="tr-matrix card-surface">
         <table>
           <thead>
-            <tr><th>Território</th>{personas.map((p) => <th key={p.id} title={p.name}><span className="pe-av sm" style={{ background: p.color ?? '#8A857A' }}>{initialsOf(p.name)}</span><small className="tr-th-name">{splitPersonaName(p.name).first}</small></th>)}</tr>
+            <tr><th>Assunto</th>{personas.map((p) => <th key={p.id} title={p.name}><span className="pe-av sm" style={{ background: p.color ?? '#8A857A' }}>{initialsOf(p.name)}</span><small className="tr-th-name">{splitPersonaName(p.name).first}</small></th>)}</tr>
           </thead>
           <tbody>
             {shownRows.map(({ node: n, d }) => (

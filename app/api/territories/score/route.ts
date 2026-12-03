@@ -13,7 +13,7 @@ import { TOO_MANY, rateLimit } from '@/lib/rate-limit';
 export const maxDuration = 300;
 const CHUNK = 50;
 
-/** Reclassifica (score 1–100) os territórios: da marca toda, os que uma persona enxerga ou um território e seus filhos. Grava direto. */
+/** Reclassifica (score 1–100) os assuntos: da marca toda, os que uma persona enxerga ou um assunto e seus filhos. Grava direto. */
 export async function POST(req: Request) {
   const c = await getCtx();
   if (!c) return Response.json({ error: 'Não autorizado' }, { status: 401 });
@@ -23,12 +23,12 @@ export async function POST(req: Request) {
 
   const all = await loadTerritoryNodes(c.brandId);
 
-  // quais territórios entram (o mapa é um só; cada território é classificado com o contexto da persona de ORIGEM, ou sem persona)
+  // quais assuntos entram (o mapa é um só; cada assunto é classificado com o contexto da persona de ORIGEM, ou sem persona)
   let targets: TNode[];
   if (scope === 'all') targets = all;
   else if (scope === 'node') {
     const me = all.find((n) => n.id === b?.nodeId);
-    if (!me) return Response.json({ error: 'Território não encontrado.' }, { status: 404 });
+    if (!me) return Response.json({ error: 'Assunto não encontrado.' }, { status: 404 });
     const ids = descendantIds(all, me.id);
     targets = all.filter((n) => ids.has(n.id));
   } else {

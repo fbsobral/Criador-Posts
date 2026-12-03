@@ -1,6 +1,6 @@
-/** Tipos, árvore e layout do mapa mental de territórios (servidor e navegador). */
+/** Tipos, árvore e layout do mapa mental de assuntos (servidor e navegador). */
 
-/** Ligação do território com uma persona: `translation` é como o tema aparece na vida dela (vazio = ligada, sem tradução). */
+/** Ligação do assunto com uma persona: `translation` é como o tema aparece na vida dela (vazio = ligada, sem tradução). */
 export type TLink = { personaId: string; translation: string };
 /** `personaId` é só a ORIGEM do tema (PUBLICO_ID = tema macro, nasceu sem persona); quem usa o tema está em `links`. */
 export type TNode = { id: string; personaId: string; parentId: string | null; name: string; description: string; position: number; source: string; score?: number | null; scoreReason?: string; links: TLink[] };
@@ -95,7 +95,7 @@ export const edgePath = (e: Edge) => { const mx = (e.x1 + e.x2) / 2; return `M $
 
 /* ---------- personas ligadas (herança pela árvore) ---------- */
 
-/** Personas que enxergam o território: as ligadas a ele e as ligadas a qualquer ancestral (os filhos herdam). */
+/** Personas que enxergam o assunto: as ligadas a ele e as ligadas a qualquer ancestral (os filhos herdam). */
 export function effectivePersonas(nodes: TNode[], id: string): string[] {
   const by = new Map(nodes.map((n) => [n.id, n]));
   const out = new Set<string>();
@@ -104,7 +104,7 @@ export function effectivePersonas(nodes: TNode[], id: string): string[] {
   return [...out];
 }
 
-/** Tradução do tema para a persona: a do próprio território; se não houver, a do ancestral mais próximo. */
+/** Tradução do tema para a persona: a do próprio assunto; se não houver, a do ancestral mais próximo. */
 export function translationFor(nodes: TNode[], id: string, personaId: string): { text: string; from: string | null } {
   const by = new Map(nodes.map((n) => [n.id, n]));
   let cur = by.get(id), g = 0;
@@ -116,7 +116,7 @@ export function translationFor(nodes: TNode[], id: string, personaId: string): {
   return { text: '', from: null };
 }
 
-/** Lente de uma persona: os territórios que ela enxerga (ligados ou herdados) e, só como contexto, os ancestrais deles. */
+/** Lente de uma persona: os assuntos que ela enxerga (ligados ou herdados) e, só como contexto, os ancestrais deles. */
 export function lensNodes(nodes: TNode[], personaId: string): { nodes: TNode[]; context: Set<string> } {
   const by = new Map(nodes.map((n) => [n.id, n]));
   const mine = new Set(nodes.filter((n) => effectivePersonas(nodes, n.id).includes(personaId)).map((n) => n.id));

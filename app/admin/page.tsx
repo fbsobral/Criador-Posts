@@ -34,7 +34,7 @@ export default async function Inicio() {
     },
     {
       key: 'temas', icon: <IconMap />, title: 'Escolha os temas que você quer ocupar', done: nTerr > 0,
-      text: 'Os territórios são os assuntos sobre os quais você quer ser lembrado. A IA sugere a partir da sua marca; você ajusta.',
+      text: 'Os assuntos são os assuntos sobre os quais você quer ser lembrado. A IA sugere a partir da sua marca; você ajusta.',
       status: nTerr ? `${nTerr} ${nTerr === 1 ? 'tema' : 'temas'} no mapa` : 'Nenhum tema ainda',
       href: '/admin/territorios', cta: nTerr ? 'Abrir o mapa' : 'Gerar os temas com IA',
     },

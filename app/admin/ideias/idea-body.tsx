@@ -1,6 +1,6 @@
 import { IDEA_FIELDS, type IdeaFields } from '@/lib/idea';
 
-const LABEL: Record<keyof IdeaFields, string> = { pain: 'Dor', impact: 'Impacto', cause: 'Causa', guide: 'Guia', args: 'Argumentos', gain: 'Ganho', desire: 'Desejo', cta: 'CTA' };
+const LABEL: Record<keyof IdeaFields, string> = { pain: 'O problema', impact: 'O que isso custa', cause: 'Por que acontece', guide: 'Valor da mensagem', args: 'Argumentos', gain: 'O que melhora', desire: 'Como quer se sentir', cta: 'Convite final' };
 const lines = (t: string) => t.split('\n').map((l) => l.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').trim()).filter(Boolean);
 
 function Section({ k, f }: { k: keyof IdeaFields; f: IdeaFields }) {
@@ -33,4 +33,4 @@ export function IdeaBody({ f, full = false }: { f: IdeaFields; full?: boolean })
 }
 
 export const ideaText = (f: IdeaFields, persona: string, territory: string) =>
-  `Persona: ${persona}\nTerritório: ${territory || '—'}\n\n${IDEA_FIELDS.map((x) => `${x.label.toUpperCase().replace(/ \(.*\)/, '')}\n${f[x.key]}`).join('\n\n')}`;
+  `Persona: ${persona}\nAssunto: ${territory || '—'}\n\n${IDEA_FIELDS.map((x) => `${x.label.toUpperCase().replace(/ \(.*\)/, '')}\n${f[x.key]}`).join('\n\n')}`;

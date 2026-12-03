@@ -29,7 +29,7 @@ export function PriorityModal({ config, canEdit, onClose, total, unscored, hasKe
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Não foi possível sugerir critérios.');
       setC((s) => ({ ...s, criteria: j.criteria }));
-      setNote('Critérios sugeridos. Ajuste nomes, descrições e pesos, e clique em Salvar. Depois, reclassifique os territórios.');
+      setNote('Critérios sugeridos. Ajuste nomes, descrições e pesos, e clique em Salvar. Depois, reclassifique os assuntos.');
     } catch (e) { setErr(e instanceof Error ? e.message : 'Erro inesperado.'); } finally { setBusy(false); }
   }
   const wsum = c.criteria.reduce((a, x) => a + (Number(x.weight) || 0), 0) || 1;
@@ -45,11 +45,11 @@ export function PriorityModal({ config, canEdit, onClose, total, unscored, hasKe
 
   return (
     <div className="pe-overlay center" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="pe-modal pr-modal" role="dialog" aria-modal="true" aria-label="Prioridades dos territórios">
-        <header><h2>Prioridades dos territórios</h2><button type="button" className="btn small ghost" onClick={onClose} aria-label="Fechar">✕</button></header>
+      <div className="pe-modal pr-modal" role="dialog" aria-modal="true" aria-label="Prioridades dos assuntos">
+        <header><h2>Prioridades dos assuntos</h2><button type="button" className="btn small ghost" onClick={onClose} aria-label="Fechar">✕</button></header>
         <div className="pe-modal-body">
           <div className="pr-all">
-            <div><b>{total} {total === 1 ? 'território' : 'territórios'}</b>{unscored > 0 && <span className="muted"> · {unscored} sem score</span>}<small>{!config.criteria.length ? 'Defina e salve os critérios para poder classificar.' : dirty ? 'Salve as mudanças antes de reclassificar.' : 'Aplica (ou reaplica) o score em todos os territórios.'}</small></div>
+            <div><b>{total} {total === 1 ? 'assunto' : 'assuntos'}</b>{unscored > 0 && <span className="muted"> · {unscored} sem score</span>}<small>{!config.criteria.length ? 'Defina e salve os critérios para poder classificar.' : dirty ? 'Salve as mudanças antes de reclassificar.' : 'Aplica (ou reaplica) o score em todos os assuntos.'}</small></div>
             <ReclassifyButton target={{ scope: 'all' }} count={total} label={unscored === total ? 'Classificar todos' : 'Reclassificar todos'} disabled={!hasKey || dirty || !config.criteria.length} />
           </div>
 
@@ -58,7 +58,7 @@ export function PriorityModal({ config, canEdit, onClose, total, unscored, hasKe
             {!ro && <details className="vd-more"><summary>Instruções para a IA <span className="muted">(opcional)</span></summary><textarea rows={2} value={instructions} onChange={(e) => setInstructions(e.target.value)} maxLength={800} placeholder="Ex.: Pesar mais a urgência da dor e a chance de mobilizar a comunidade." /></details>}
             {busy && <div className="notice info" role="status">A IA está lendo o que a organização faz, o ICP e as personas. Leva uns 10 a 20 segundos.</div>}
             {note && <div className="notice info">{note}</div>}
-            {c.criteria.length === 0 && !busy && <div className="pr-empty"><b>Nenhum critério ainda</b><p>Peça à IA para sugerir a partir do que a organização faz, ou crie à mão. Sem critérios, os territórios ficam sem score.</p></div>}
+            {c.criteria.length === 0 && !busy && <div className="pr-empty"><b>Nenhum critério ainda</b><p>Peça à IA para sugerir a partir do que a organização faz, ou crie à mão. Sem critérios, os assuntos ficam sem score.</p></div>}
             <div className="pr-cards">
               {c.criteria.map((x) => (
                 <div key={x.id} className="pr-card">

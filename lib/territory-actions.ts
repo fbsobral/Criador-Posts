@@ -27,21 +27,21 @@ const nextPos = async (brandId: string, parentId: string | null) => {
   return (r?.m ?? -1) + 1;
 };
 
-/** Cria um território no mapa da marca. `personaId` (opcional) é a persona em foco: vira a origem e fica ligada ao tema. Com `afterId`, entra logo depois desse irmão. */
+/** Cria um assunto no mapa da marca. `personaId` (opcional) é a persona em foco: vira a origem e fica ligada ao tema. Com `afterId`, entra logo depois desse irmão. */
 export async function createNode(personaId: string | null, parentId: string | null, name: string, afterId?: string): Promise<{ node?: TNode; error?: string }> {
   const c = await ctx();
   const pid = toPid(personaId);
   if (pid && !(await personaOfBrand(c.brandId, pid))) return { error: 'Persona não encontrada.' };
-  const n = str(name, 80) || 'Novo território';
+  const n = str(name, 80) || 'Novo assunto';
   const all = await loadTerritoryNodes(c.brandId);
   if (parentId) {
-    if (!all.some((x) => x.id === parentId)) return { error: 'Território pai não encontrado.' };
+    if (!all.some((x) => x.id === parentId)) return { error: 'Assunto pai não encontrado.' };
     if (depthOf(all, parentId) + 1 >= MAX_DEPTH) return { error: `O mapa aceita até ${MAX_DEPTH} níveis.` };
   }
   let position: number;
   if (afterId) {
     const sib = all.find((x) => x.id === afterId);
-    if (!sib) return { error: 'Território não encontrado.' };
+    if (!sib) return { error: 'Assunto não encontrado.' };
     position = sib.position + 1;
     await db.update(territories).set({ position: sql`${territories.position} + 1` })
       .where(and(eq(territories.brandId, c.brandId), sib.parentId ? eq(territories.parentId, sib.parentId) : sql`${territories.parentId} is null`, gt(territories.position, sib.position)));
@@ -56,20 +56,20 @@ export async function createNode(personaId: string | null, parentId: string | nu
 export async function updateNode(id: string, input: { name: string; description: string }): Promise<{ error?: string }> {
   const c = await ctx();
   const name = str(input.name, 80);
-  if (!name) return { error: 'O território precisa de um nome.' };
+  if (!name) return { error: 'O assunto precisa de um nome.' };
   await db.update(territories).set({ name, description: str(input.description, 400), updatedAt: new Date() }).where(and(eq(territories.id, id), eq(territories.brandId, c.brandId)));
   done();
   return {};
 }
 
-/** Move o território para outro pai (ou para a raiz). Não deixa mover para dentro dele mesmo. */
+/** Move o assunto para outro pai (ou para a raiz). Não deixa mover para dentro dele mesmo. */
 export async function moveNode(id: string, newParentId: string | null): Promise<{ error?: string }> {
   const c = await ctx();
   const [cur] = await db.select().from(territories).where(and(eq(territories.id, id), eq(territories.brandId, c.brandId)));
-  if (!cur) return { error: 'Território não encontrado.' };
+  if (!cur) return { error: 'Assunto não encontrado.' };
   const all = await loadTerritoryNodes(c.brandId);
   if (newParentId) {
-    if (descendantIds(all, id).has(newParentId)) return { error: 'Não dá para mover um território para dentro dele mesmo.' };
+    if (descendantIds(all, id).has(newParentId)) return { error: 'Não dá para mover um assunto para dentro dele mesmo.' };
     if (!all.some((x) => x.id === newParentId)) return { error: 'Destino não encontrado.' };
     const sub = Math.max(...[...descendantIds(all, id)].map((d) => depthOf(all, d))) - depthOf(all, id);
     if (depthOf(all, newParentId) + 1 + sub >= MAX_DEPTH) return { error: `O mapa aceita até ${MAX_DEPTH} níveis.` };
@@ -79,16 +79,16 @@ export async function moveNode(id: string, newParentId: string | null): Promise<
   return {};
 }
 
-/** Duplica o território com tudo que está dentro dele (subtemas, ligações com personas e traduções), logo depois do original. As ideias de conteúdo não são copiadas. */
+/** Duplica o assunto com tudo que está dentro dele (subtemas, ligações com personas e traduções), logo depois do original. As ideias de conteúdo não são copiadas. */
 export async function duplicateNode(id: string): Promise<{ rootId?: string; nodes?: TNode[]; error?: string }> {
   const c = await ctx();
   const all = await loadTerritoryNodes(c.brandId);
   const src = all.find((n) => n.id === id);
-  if (!src) return { error: 'Território não encontrado.' };
+  if (!src) return { error: 'Assunto não encontrado.' };
   const inside = descendantIds(all, id);
-  if (inside.size > 200) return { error: 'Este território tem itens demais para duplicar de uma vez (máximo 200).' };
+  if (inside.size > 200) return { error: 'Este assunto tem itens demais para duplicar de uma vez (máximo 200).' };
   const tree = buildTree(all.filter((n) => inside.has(n.id)))[0] as TreeItem<TNode> | undefined;
-  if (!tree) return { error: 'Território não encontrado.' };
+  if (!tree) return { error: 'Assunto não encontrado.' };
   // abre espaço logo depois do original
   await db.update(territories).set({ position: sql`${territories.position} + 1` })
     .where(and(eq(territories.brandId, c.brandId), src.parentId ? eq(territories.parentId, src.parentId) : sql`${territories.parentId} is null`, gt(territories.position, src.position)));
@@ -106,21 +106,21 @@ export async function duplicateNode(id: string): Promise<{ rootId?: string; node
   return { rootId, nodes: created };
 }
 
-/** Exclui o território e tudo que está dentro dele. */
+/** Exclui o assunto e tudo que está dentro dele. */
 export async function deleteNode(id: string): Promise<{ error?: string }> {
   const c = await ctx();
   const gone = await db.delete(territories).where(and(eq(territories.id, id), eq(territories.brandId, c.brandId))).returning({ id: territories.id });
   done();
-  return gone.length ? {} : { error: 'Território não encontrado (talvez já tenha sido excluído).' };
+  return gone.length ? {} : { error: 'Assunto não encontrado (talvez já tenha sido excluído).' };
 }
 
-/** Grava os territórios sugeridos que o usuário aprovou, sob `parentId` (ou na raiz da persona). */
+/** Grava os assuntos sugeridos que o usuário aprovou, sob `parentId` (ou na raiz da persona). */
 export async function addSuggestedNodes(personaId: string | null, parentId: string | null, nodes: SuggestedNode[]): Promise<{ added?: number; error?: string }> {
   const c = await ctx();
   const pid = toPid(personaId);
   if (pid && !(await personaOfBrand(c.brandId, pid))) return { error: 'Persona não encontrada.' };
   const all = await loadTerritoryNodes(c.brandId);
-  if (parentId && !all.some((x) => x.id === parentId)) return { error: 'Território pai não encontrado.' };
+  if (parentId && !all.some((x) => x.id === parentId)) return { error: 'Assunto pai não encontrado.' };
   const base = parentId ? depthOf(all, parentId) + 1 : 0;
   const idByRef = new Map<string, string>();
   const depthByRef = new Map<string, number>();
@@ -145,7 +145,7 @@ export async function addSuggestedNodes(personaId: string | null, parentId: stri
   return { added };
 }
 
-/** Salva "o que a organização faz" (só administradores). É a base de personas, territórios e todo conteúdo com IA. */
+/** Salva "o que a organização faz" (só administradores). É a base de personas, assuntos e todo conteúdo com IA. */
 export async function saveOrgAbout(text: string): Promise<{ error?: string }> {
   const c = await ctx();
   if (!c.isBrandAdmin) return { error: 'Apenas administradores da marca editam isto.' };
@@ -173,18 +173,18 @@ export async function savePriorityConfig(input: PriorityConfig): Promise<{ error
 }
 
 
-/** Liga uma persona a um território (ela passa a enxergar o tema e os filhos dele). */
+/** Liga uma persona a um assunto (ela passa a enxergar o tema e os filhos dele). */
 export async function linkPersona(territoryId: string, personaId: string): Promise<{ error?: string }> {
   const c = await ctx();
   const [t] = await db.select({ id: territories.id }).from(territories).where(and(eq(territories.id, territoryId), eq(territories.brandId, c.brandId)));
-  if (!t) return { error: 'Território não encontrado.' };
+  if (!t) return { error: 'Assunto não encontrado.' };
   if (!(await personaOfBrand(c.brandId, personaId))) return { error: 'Persona não encontrada.' };
   await db.insert(territoryPersonas).values({ brandId: c.brandId, territoryId, personaId, source: 'manual' }).onConflictDoNothing();
   done();
   return {};
 }
 
-/** Desliga a ligação própria da persona com o território (a tradução vai junto). */
+/** Desliga a ligação própria da persona com o assunto (a tradução vai junto). */
 export async function unlinkPersona(territoryId: string, personaId: string): Promise<{ error?: string }> {
   const c = await ctx();
   await db.delete(territoryPersonas).where(and(eq(territoryPersonas.brandId, c.brandId), eq(territoryPersonas.territoryId, territoryId), eq(territoryPersonas.personaId, personaId)));
@@ -192,11 +192,11 @@ export async function unlinkPersona(territoryId: string, personaId: string): Pro
   return {};
 }
 
-/** Grava as traduções do tema (uma por persona), ligando a persona ao território se ainda não estiver. */
+/** Grava as traduções do tema (uma por persona), ligando a persona ao assunto se ainda não estiver. */
 export async function saveTranslations(territoryId: string, items: { personaId: string; translation: string; source?: 'ai' | 'manual' }[]): Promise<{ saved?: number; error?: string }> {
   const c = await ctx();
   const [t] = await db.select({ id: territories.id }).from(territories).where(and(eq(territories.id, territoryId), eq(territories.brandId, c.brandId)));
-  if (!t) return { error: 'Território não encontrado.' };
+  if (!t) return { error: 'Assunto não encontrado.' };
   let saved = 0;
   for (const x of items.slice(0, 60)) {
     if (!(await personaOfBrand(c.brandId, x.personaId))) continue;

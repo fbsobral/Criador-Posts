@@ -1,4 +1,4 @@
-/** Prioridade dos territórios: score de 1 a 100, critérios (o que pesa no score) e faixas (nome e cor de cada prioridade). Servidor e navegador. */
+/** Prioridade dos assuntos: score de 1 a 100, critérios (o que pesa no score) e faixas (nome e cor de cada prioridade). Servidor e navegador. */
 
 export type PriorityCriterion = { id: string; name: string; description: string; weight: number };
 export type PriorityLevel = { id: string; name: string; min: number; color: string };
