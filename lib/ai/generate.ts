@@ -61,12 +61,33 @@ export type GenerateResult = {
 /* ---------- limpeza do HTML gerado (vai para innerHTML no editor) ---------- */
 const ALLOWED_TAGS = new Set(['h2', 'p', 'ul', 'li', 'b', 'strong', 'i', 'em', 'u', 'br']);
 const UL_CLASSES = new Set(['check', 'arrow', 'dot']);
+const SAFE_COLOR = /^(?:#[0-9a-f]{3,8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(?:,\s*(?:0|1|0?\.\d+)\s*)?\))$/i;
+const SAFE_FAMILY = /^[A-Za-z0-9 ,'"-]{1,60}$/;
+
+/** Do atributo style de um <span> (cor do texto, cor de fundo, fonte), guarda só o que é seguro. */
+function safeStyle(raw: string): string {
+  const out: string[] = [];
+  for (const decl of raw.split(';')) {
+    const i = decl.indexOf(':');
+    if (i < 0) continue;
+    const prop = decl.slice(0, i).trim().toLowerCase(), val = decl.slice(i + 1).trim();
+    if ((prop === 'color' || prop === 'background-color') && SAFE_COLOR.test(val)) out.push(`${prop}:${val.replace(/\s+/g, '')}`);
+    else if (prop === 'font-family' && SAFE_FAMILY.test(val)) out.push(`font-family:${val.replace(/"/g, "'")}`);
+  }
+  return out.join(';');
+}
 
 export function sanitizeHtml(html: string): string {
   return html
     .replace(/<(script|style|iframe|object|embed)[\s\S]*?<\/\1>/gi, '')
     .replace(/<\/?([a-z][a-z0-9]*)\b([^>]*)>/gi, (m, tag: string, attrs: string) => {
       const t = tag.toLowerCase();
+      if (t === 'span') {
+        if (m.startsWith('</')) return '</span>';
+        const d = /\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+        const st = d ? safeStyle((d[1] ?? d[2] ?? '').replace(/&quot;/g, '"')) : ''; // o navegador escreve as aspas do nome da fonte como &quot;
+        return st ? `<span style="${st}">` : '<span>';
+      }
       if (!ALLOWED_TAGS.has(t)) return '';
       if (m.startsWith('</')) return `</${t}>`;
       if (t === 'ul') {
@@ -76,7 +97,7 @@ export function sanitizeHtml(html: string): string {
       return t === 'br' ? '<br>' : `<${t}>`;
     })
     // o que sobrou de "<" é texto solto ou uma tag que não fechou: vira texto, para nunca "abrir" uma tag com o HTML que vem depois
-    .replace(new RegExp(`<(?!/?(?:${[...ALLOWED_TAGS].join('|')})(?: class="[a-z]+")?>)`, 'gi'), '&lt;');
+    .replace(new RegExp(`<(?!/?(?:${[...ALLOWED_TAGS].join('|')})(?: class="[a-z]+")?>|/?span(?: style="[^"<>]*")?>)`, 'gi'), '&lt;');
 }
 
 const clean = (s: unknown, max = 400) => (typeof s === 'string' ? s.trim().slice(0, max) : '');

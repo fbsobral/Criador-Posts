@@ -310,6 +310,19 @@
   .panel input[type=range] { accent-color: #F97335; width: 100%; }
   .panel .row .btn { flex: 1 1 auto; }
   .panel .acc-b .btn.small { padding: 7px 11px; }
+
+  /* barra de cor ao selecionar texto + desfazer/refazer */
+  #fmtPop { position: fixed; z-index: 9000; display: none; align-items: center; gap: 6px; padding: 7px 10px; background: #1F1B14; color: #fff; border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.35); font: 600 12px/1 system-ui, sans-serif; }
+  #fmtPop.show { display: flex; }
+  #fmtPop .fp-l { opacity: .75; margin-right: 2px; white-space: nowrap; }
+  #fmtPop .sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); cursor: pointer; padding: 0; flex: none; }
+  #fmtPop .sw:hover { transform: scale(1.15); }
+  #fmtPop .cust { position: relative; width: 22px; height: 22px; border-radius: 50%; border: 2px dashed rgba(255,255,255,.7); display: grid; place-items: center; font-size: 14px; cursor: pointer; overflow: hidden; flex: none; }
+  #fmtPop .cust input { position: absolute; inset: -6px; opacity: 0; cursor: pointer; width: 40px; height: 40px; }
+  #fmtPop .clr { border: 0; background: rgba(255,255,255,.14); color: #fff; font: inherit; padding: 6px 9px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+  #fmtPop .clr:hover { background: rgba(255,255,255,.26); }
+  .appbar .btn:disabled { opacity: .4; cursor: default; }
+  @media (max-width: 700px) { #btnUndo .lbl, #btnRedo .lbl { display: none; } #fmtPop .fp-l { display: none; } }
 </style>
 </head>
 <body>
@@ -317,6 +330,8 @@
 <div class="appbar">
   <h1>Editor de Carrossel</h1>
   <span id="status"></span>
+  <button class="btn" id="btnUndo" title="Desfazer (Ctrl+Z)" disabled>↶<span class="lbl"> Desfazer</span></button>
+  <button class="btn" id="btnRedo" title="Refazer (Ctrl+Shift+Z)" disabled>↷<span class="lbl"> Refazer</span></button>
   <button class="btn primary" id="btnNew">+ Novo slide</button>
   <select class="btn hide-m" id="expTargetTop" title="Conta usada ao baixar" style="max-width:190px"></select>
   <button class="btn hide-m" id="btnAll" data-exp>Baixar todos (PNG)</button>
@@ -340,6 +355,7 @@
       <button data-act="bold" title="Negrito"><b>B</b></button>
       <button data-act="italic" title="Itálico"><i>I</i></button>
       <button data-act="underline" title="Sublinhado"><u>U</u></button>
+      <button data-act="color" title="Cor do texto (selecione o texto antes)"><span style="border-bottom:3px solid #F97335;line-height:1;font-weight:800">A</span> Cor</button>
       <span class="sep"></span>
       <button data-act="list-check" title="Lista com ✔">✔ Lista</button>
       <button data-act="list-arrow" title="Lista com →">→ Lista</button>
@@ -347,9 +363,6 @@
       <span class="sep"></span>
       <button data-act="image" title="Inserir imagem no texto">🖼 Imagem</button>
       <button data-act="clean" title="Limpar formatação">Limpar</button>
-      <span class="sep"></span>
-      <button data-act="undo" title="Desfazer">↶</button>
-      <button data-act="redo" title="Refazer">↷</button>
     </div>
 
     <div class="slidebar">
@@ -966,6 +979,7 @@ function act(a) {
     case 'list-arrow': setList('arrow'); break;
     case 'list-dot': setList('dot'); break;
     case 'clean': document.execCommand('removeFormat'); document.execCommand('formatBlock', false, 'p'); break;
+    case 'color': fmtOpen(); return;
     case 'image': openPicker('inline'); return;
   }
   sync();
@@ -1029,7 +1043,8 @@ window.addEventListener('resize', fit);
 let saveT;
 function status(t) { $('status').textContent = t; }
 let lastSaveSize = 0;
-function scheduleSave() {
+function scheduleSave() { scheduleSaveRaw(); if (window.HIST) histSchedule(); }
+function scheduleSaveRaw() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     if (HOST) {
@@ -1656,6 +1671,145 @@ function setCoverTitle(text) {
 function refreshSegs() { document.querySelectorAll('select[data-seg]').forEach(s => { if (s._seg) [...s._seg.children].forEach(b => b.classList.toggle('on', b.dataset.v === s.value)); }); }
 { const _up = updatePanel; updatePanel = function () { _up.apply(this, arguments); refreshSegs(); }; }
 refreshSegs();
+
+/* =============== desfazer / refazer (texto, slides, cores, imagens: tudo) =============== */
+var HIST = { past: [], future: [], last: '', timer: null, busy: false, bytes: 0 };
+function histSnap() { return JSON.stringify({ g: g, slides: slides, idx: idx }); }
+function histInit() { HIST.last = histSnap(); histButtons(); }
+function histSchedule() { if (HIST.busy) return; clearTimeout(HIST.timer); HIST.timer = setTimeout(histCommit, 700); }
+function histCommit() {
+  clearTimeout(HIST.timer); HIST.timer = null;
+  if (HIST.busy) return;
+  const s = histSnap(); if (s === HIST.last) return;
+  HIST.past.push(HIST.last); HIST.bytes += HIST.last.length;
+  while (HIST.past.length > 80 || HIST.bytes > 60e6) HIST.bytes -= HIST.past.shift().length;
+  HIST.future = []; HIST.last = s; histButtons();
+}
+function histApply(json) {
+  const d = JSON.parse(json);
+  HIST.busy = true;
+  try {
+    Object.keys(g).forEach(k => delete g[k]); Object.assign(g, d.g);
+    slides.length = 0; d.slides.forEach(x => slides.push(x));
+    idx = Math.max(0, Math.min(d.idx || 0, slides.length - 1));
+    fillGlobalInputs(); renderCurrent();
+  } finally { HIST.busy = false; }
+  HIST.last = json; histButtons(); scheduleSaveRaw();
+}
+function histUndo() { histCommit(); const s = HIST.past.pop(); if (s == null) return; HIST.bytes -= s.length; HIST.future.push(HIST.last); histApply(s); }
+function histRedo() { histCommit(); const s = HIST.future.pop(); if (s == null) return; HIST.past.push(HIST.last); HIST.bytes += HIST.last.length; histApply(s); }
+function histButtons() { const u = document.getElementById('btnUndo'), r = document.getElementById('btnRedo'); if (u) u.disabled = !HIST.past.length; if (r) r.disabled = !HIST.future.length; }
+document.getElementById('btnUndo').addEventListener('click', histUndo);
+document.getElementById('btnRedo').addEventListener('click', histRedo);
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const k = e.key.toLowerCase(); if (k !== 'z' && k !== 'y') return;
+  const t = e.target; if (t && t.matches && t.matches('input, textarea, select')) return; // campos do painel: o desfazer deles é do navegador
+  e.preventDefault(); (k === 'y' || e.shiftKey) ? histRedo() : histUndo();
+});
+
+/* =============== cor em trechos do texto (barra flutuante ao selecionar) =============== */
+var FMT_COLORS = ['#FFFFFF', '#111111', '#F97335', '#FFB02E', '#E5484D', '#22C55E', '#3B82F6', '#A855F7'];
+function fmtRoot(node) { const el = node && (node.nodeType === 3 ? node.parentElement : node); const rt = curRT(); return rt && el && rt.contains(el) ? rt : null; }
+function fmtDone(root) { sync(); }
+const COLOR_OK = /^(?:#[0-9a-f]{3,8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(?:,\s*(?:0|1|0?\.\d+)\s*)?\))$/i;
+/** Só <span> com cor de texto: o resto vira texto puro (é o que fica guardado e desenhado). */
+function safeColorHtml(h) {
+  const doc = new DOMParser().parseFromString('<body>' + String(h || '') + '</body>', 'text/html');
+  const out = document.createElement('div');
+  (function walk(src, dst) {
+    src.childNodes.forEach(c => {
+      if (c.nodeType === 3) dst.appendChild(document.createTextNode(c.textContent));
+      else if (c.nodeType === 1) {
+        if (c.tagName === 'SPAN' && COLOR_OK.test(c.style.color || '')) { const sp = document.createElement('span'); sp.style.color = c.style.color; walk(c, sp); dst.appendChild(sp); }
+        else walk(c, dst);
+      }
+    });
+  })(doc.body, out);
+  return out.innerHTML;
+}
+/** HTML do campo com as cores, ou '' se não há trechos coloridos. */
+function colorHtmlOf(n) { return n.querySelector('span') ? safeColorHtml(n.innerHTML) : ''; }
+/** O texto do slide com as cores (se o texto guardado ainda é o mesmo que o colorido) ou o texto puro. */
+function rich(s, k) {
+  const plain = String(s[k] || ''), h = s[k + 'H'];
+  if (h && typeof h === 'string' && h.indexOf('<span') >= 0) {
+    const safe = safeColorHtml(h);
+    if (new DOMParser().parseFromString('<body>' + safe + '</body>', 'text/html').body.textContent === plain) return safe;
+  }
+  return esc(plain);
+}
+function fmtSplitOut(root, el) { // tira o trecho de dentro de um <span> colorido (parte o <span> em antes/depois)
+  let p = el.parentElement;
+  while (p && p !== root && p.tagName === 'SPAN' && p.style.color) {
+    const before = p.cloneNode(false), after = p.cloneNode(false);
+    let n = p.firstChild; while (n && n !== el) { const nx = n.nextSibling; before.appendChild(n); n = nx; }
+    n = el.nextSibling; while (n) { const nx = n.nextSibling; after.appendChild(n); n = nx; }
+    const parent = p.parentNode;
+    if (before.textContent) parent.insertBefore(before, p);
+    parent.insertBefore(el, p);
+    if (after.textContent) parent.insertBefore(after, p);
+    parent.removeChild(p);
+    p = el.parentElement;
+  }
+}
+var fmtSaved = null;
+function fmtApply(color) {
+  const sel = getSelection();
+  let range = sel.rangeCount ? sel.getRangeAt(0) : null;
+  if (!range || range.collapsed || !fmtRoot(range.commonAncestorContainer)) {
+    if (!fmtSaved) return;
+    range = fmtSaved.cloneRange(); sel.removeAllRanges(); sel.addRange(range);
+  }
+  const root = fmtRoot(range.commonAncestorContainer); if (!root) return;
+  const top = range.commonAncestorContainer.nodeType === 3 ? range.commonAncestorContainer.parentNode : range.commonAncestorContainer;
+  const nodes = [], w = document.createTreeWalker(top, NodeFilter.SHOW_TEXT);
+  let t; while ((t = w.nextNode())) if (range.intersectsNode(t) && t.textContent) nodes.push(t);
+  const sc = range.startContainer, so = range.startOffset, ec = range.endContainer, eo = range.endOffset;
+  const made = [];
+  nodes.forEach(n => {
+    const a = n === sc ? so : 0, b = n === ec ? eo : n.length;
+    if (b <= a) return;
+    let tg = n; if (a > 0) tg = n.splitText(a); if (b - a < tg.length) tg.splitText(b - a);
+    const sp = document.createElement('span'); tg.parentNode.insertBefore(sp, tg); sp.appendChild(tg);
+    fmtSplitOut(root, sp);
+    if (color) { sp.style.color = color; made.push(sp); } else { sp.replaceWith(tg); made.push(tg); }
+  });
+  if (!made.length) return;
+  const r = document.createRange(); r.setStartBefore(made[0]); r.setEndAfter(made[made.length - 1]);
+  sel.removeAllRanges(); sel.addRange(r);
+  root.normalize();
+  fmtSaved = getSelection().getRangeAt(0).cloneRange();
+  fmtDone(root);
+}
+var fmtOpen;
+(function () {
+  const pop = document.createElement('div'); pop.id = 'fmtPop'; pop.setAttribute('role', 'toolbar'); pop.setAttribute('aria-label', 'Cor do texto selecionado');
+  pop.innerHTML = '<span class="fp-l">Cor do texto</span>' + FMT_COLORS.map(c => '<button type="button" class="sw" data-c="' + c + '" title="' + c + '" style="background:' + c + '"></button>').join('') + '<label class="cust" title="Outra cor">+<input type="color" value="#F97335"></label><button type="button" class="clr" data-c="">Sem cor</button>';
+  document.body.appendChild(pop);
+  pop.addEventListener('mousedown', e => { if (!e.target.closest('input')) e.preventDefault(); }); // não perde a seleção
+  pop.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) fmtApply(b.dataset.c); });
+  pop.querySelector('input[type=color]').addEventListener('input', e => fmtApply(e.target.value));
+  const hide = () => pop.classList.remove('show');
+  function place() {
+    if (pop.contains(document.activeElement)) return;
+    const sel = getSelection(); if (!sel.rangeCount) return hide();
+    const r = sel.getRangeAt(0);
+    if (r.collapsed || !fmtRoot(r.commonAncestorContainer) || !r.toString().trim()) return hide();
+    const b = r.getBoundingClientRect(); if (!b.width && !b.height) return hide();
+    fmtSaved = r.cloneRange();
+    pop.classList.add('show');
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2)) + 'px';
+    pop.style.top = (b.top - h - 10 < 8 ? b.bottom + 10 : b.top - h - 10) + 'px';
+  }
+  document.addEventListener('selectionchange', () => requestAnimationFrame(place));
+  window.addEventListener('scroll', () => { if (pop.classList.contains('show')) place(); }, true);
+  window.addEventListener('resize', hide);
+  fmtOpen = function () { const sel = getSelection(); if (!sel.rangeCount || sel.isCollapsed) { try { status('Selecione o texto que quer colorir.'); } catch (e) {} return; } place(); };
+})();
+
+histInit();
 </script>
 </body>
 </html>
