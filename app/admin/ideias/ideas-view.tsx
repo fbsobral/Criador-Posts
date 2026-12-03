@@ -82,7 +82,7 @@ export function IdeasView({ ideas, personas, nodes, hasKey, hasAbout, initial, t
             <option value="">Todas as personas</option>
             <PersonaOptions personas={personas} />
           </select>
-          <TerritorySelect options={opts} persona="" value={territory} onChange={setTerritory} empty="Todos os territórios" />
+          <TerritorySelect options={opts} persona="" value={territory} onChange={setTerritory} empty="Todos os assuntos" />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar nas ideias…" aria-label="Buscar" />
         </div>
         <div className="row-actions">
@@ -103,7 +103,7 @@ export function IdeasView({ ideas, personas, nodes, hasKey, hasAbout, initial, t
       {ideas.length === 0 ? (
         <EmptyState icon={<IconSpark />} title="Nenhuma ideia ainda"
           action={<div className="row-actions"><button type="button" className="btn primary" onClick={() => setAi({ persona, territory })}><IconSpark /> Gerar com IA</button><button type="button" className="btn" onClick={() => { setRefining(false); setEdit('new'); }}><IconPlus /> Nova ideia</button></div>}>
-          Escolha um tema do mapa (e, se quiser, uma persona) e a IA cria ideias prontas para virar post, roteiro ou artigo. Você revisa antes de salvar. Ainda sem temas? <Link href="/admin/territorios" className="vd-link">Comece pelos Territórios</Link>.
+          Escolha um tema do mapa (e, se quiser, uma persona) e a IA cria ideias prontas para virar post, roteiro ou artigo. Você revisa antes de salvar. Ainda sem temas? <Link href="/admin/territorios" className="vd-link">Comece pelos Assuntos</Link>.
         </EmptyState>
       ) : shown.length === 0 ? (
         <EmptyState title="Nada com esses filtros">Tire algum filtro para ver as ideias.</EmptyState>
@@ -163,7 +163,7 @@ export function IdeasView({ ideas, personas, nodes, hasKey, hasAbout, initial, t
                 <header>
                   <div className="id-tags">
                     <span className="id-tag persona" title="Persona relacionada">{i.personaName || 'Público geral'}</span>
-                    {i.territory && <span className="id-tag" title="Território">{i.territory}</span>}
+                    {i.territory && <span className="id-tag" title="Assunto">{i.territory}</span>}
                     {i.source === 'ai' && <span className="id-tag ai">IA</span>}
                   </div>
                   <select className="id-st" value={st} onChange={(e) => changeStatus(i, e.target.value as IdeaStatus)} aria-label="Status da ideia">

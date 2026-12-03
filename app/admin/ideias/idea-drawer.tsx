@@ -153,8 +153,8 @@ export function IdeaDrawer({ idea, personas, options, defaults, startRefine = fa
               </div>
               <ExtraPersonas personas={personas} primary={persona} value={extra} onChange={setExtra} />
               <div className="field">
-                <label htmlFor="dt">Território</label>
-                <TerritorySelect id="dt" options={options} persona={persona} value={territory} onChange={setTerritory} empty="Sem território do mapa" />
+                <label htmlFor="dt">Assunto</label>
+                <TerritorySelect id="dt" options={options} persona={persona} value={territory} onChange={setTerritory} empty="Sem assunto do mapa" />
                 {!territory && <input type="text" value={territoryText} onChange={(e) => setTerritoryText(e.target.value)} maxLength={200} placeholder="Ou escreva o tema à mão" style={{ marginTop: 6 }} />}
                 <small className="muted">De onde a ideia nasce (opcional).</small>
               </div>

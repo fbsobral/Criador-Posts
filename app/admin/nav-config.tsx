@@ -11,9 +11,9 @@ export const NAV: NavGroup[] = [
     { href: '/admin/novidades', label: 'Novidades', icon: <IconBell /> },
   ] },
   { label: '1 · Planejar', items: [
-    { href: '/admin/territorios', label: 'Territórios', short: 'Temas', icon: <IconMap /> },
+    { href: '/admin/territorios', label: 'Assuntos', short: 'Assuntos', icon: <IconMap /> },
     { href: '/admin/ideias', label: 'Ideias', short: 'Ideias', icon: <IconBulb />, primary: true },
-    { href: '/admin/personas', label: 'Personas', icon: <IconTarget /> },
+    { href: '/admin/personas', label: 'Públicos', icon: <IconTarget /> },
   ] },
   { label: '2 · Criar', items: [
     { href: '/admin/posts', label: 'Posts de imagem', short: 'Posts', icon: <IconPosts />, also: ['/admin/gerar'], primary: true },
@@ -21,9 +21,8 @@ export const NAV: NavGroup[] = [
     { href: '/admin/substack', label: 'Artigos no Substack', short: 'Artigos', icon: <IconNewsletter /> },
   ] },
   { label: 'Produção e marca', items: [
-    { href: '/admin/videos/esteira', label: 'Esteira de produção', icon: <IconBoard /> },
-    { href: '/admin/templates', label: 'Templates', icon: <IconTemplates /> },
-    { href: '/admin/galeria', label: 'Imagens', icon: <IconImage /> },
+    { href: '/admin/templates', label: 'Estilos de post', icon: <IconTemplates /> },
+    { href: '/admin/galeria', label: 'Minhas imagens', icon: <IconImage /> },
     { href: '/admin/configuracoes', label: 'Configurações', icon: <IconSettings /> },
     { href: '/admin/usuarios', label: 'Usuários', icon: <IconUsers /> },
     { href: '/admin/plataforma', label: 'Administração', icon: <IconShield />, adminOnly: true },

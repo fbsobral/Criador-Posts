@@ -16,7 +16,7 @@ const SCREENS: Record<ScreenKey, () => React.ReactElement> = {
   menu: () => (
     <Row>
       <div className="gs-side">
-        <Tag>Estratégia</Tag><span>Personas</span><span className="on">Territórios</span><span>Ideias de conteúdo</span>
+        <Tag>Estratégia</Tag><span>Personas</span><span className="on">Assuntos</span><span>Ideias de conteúdo</span>
         <Tag>Produção</Tag><span>Posts</span><span>Templates</span><span>Roteiros</span>
         <Tag>Marca</Tag><span>Imagens</span><span>Configurações</span>
       </div>
@@ -26,7 +26,7 @@ const SCREENS: Record<ScreenKey, () => React.ReactElement> = {
   flow: () => (
     <Row className="gs-flow">
       <Card><Tag>Persona</Tag><Av t="H" /><Ln w={90} d /><Ln w={60} /></Card><i className="gs-ar" />
-      <Card><Tag>Território</Tag><span className="gs-node">Acesso ao ensino</span><span className="gs-node sb">Custos e bolsas</span></Card><i className="gs-ar" />
+      <Card><Tag>Assunto</Tag><span className="gs-node">Acesso ao ensino</span><span className="gs-node sb">Custos e bolsas</span></Card><i className="gs-ar" />
       <Card><Tag>Ideia</Tag><Ln w={90} d /><Ln /><Ln w={55} /></Card><i className="gs-ar" />
       <Card className="dk"><Tag>Conteúdo</Tag><Chip>Post</Chip><Chip>Roteiro</Chip></Card>
     </Row>
@@ -39,8 +39,8 @@ const SCREENS: Record<ScreenKey, () => React.ReactElement> = {
   ),
   paths: () => (
     <div className="gs-paths">
-      <Row><Pill c="dk">A</Pill><Chip on>Persona</Chip><i className="gs-ar" /><Chip>Território</Chip><i className="gs-ar" /><Chip>Ideia</Chip></Row>
-      <Row><Pill c="dk">B</Pill><Chip on>Território</Chip><i className="gs-ar" /><Chip>Persona</Chip><i className="gs-ar" /><Chip>Ideia</Chip></Row>
+      <Row><Pill c="dk">A</Pill><Chip on>Persona</Chip><i className="gs-ar" /><Chip>Assunto</Chip><i className="gs-ar" /><Chip>Ideia</Chip></Row>
+      <Row><Pill c="dk">B</Pill><Chip on>Assunto</Chip><i className="gs-ar" /><Chip>Persona</Chip><i className="gs-ar" /><Chip>Ideia</Chip></Row>
       <small>As dores da pessoa pedem os temas. Ou um tema maior vira ideias para o público geral.</small>
     </div>
   ),
@@ -205,7 +205,7 @@ const SCREENS: Record<ScreenKey, () => React.ReactElement> = {
     </div>
   ),
   'idea-gen': () => (
-    <Card className="gs-form"><Row className="gs-seg"><span className="on">Partir da persona</span><span>Partir do território</span></Row>
+    <Card className="gs-form"><Row className="gs-seg"><span className="on">Partir da persona</span><span>Partir do assunto</span></Row>
       <div className="gs-sel"><Ln w={50} /></div><div className="gs-sel"><Ln w={65} /></div>
     </Card>
   ),

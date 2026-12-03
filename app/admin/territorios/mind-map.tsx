@@ -19,9 +19,9 @@ export type PersonaLite = { id: string; name: string; tagline: string; role: str
 const DEPTH_COLORS = ['#F97335', '#1D9BF0', '#8B5CF6', '#1F9D63', '#E5484D', '#F59E0B'];
 const initialsOf = (n: string) => n.replace(/,.*/, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
 
-/** Mapa mental horizontal dos territórios da MARCA (uma árvore só). Com uma persona na "lente", mostra só o que ela enxerga; sem lente, mostra tudo, com as personas ligadas em cada tema. Criar irmão/filho, arrastar para mudar o pai, recolher, traduzir para as personas e gerar com IA. */
+/** Mapa mental horizontal dos assuntos da MARCA (uma árvore só). Com uma persona na "lente", mostra só o que ela enxerga; sem lente, mostra tudo, com as personas ligadas em cada tema. Criar irmão/filho, arrastar para mudar o pai, recolher, traduzir para as personas e gerar com IA. */
 export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout, priority, approved = {}, ideaTotals = {}, initialSelected = null }: {
-  lens: PersonaLite | null; personas: PersonaLite[]; brandName: string; nodes: TNode[]; hasKey: boolean; hasAbout: boolean; priority: PriorityConfig; approved?: Record<string, number>; /** total de ideias (de qualquer estágio) por território */ ideaTotals?: Record<string, number>; initialSelected?: string | null;
+  lens: PersonaLite | null; personas: PersonaLite[]; brandName: string; nodes: TNode[]; hasKey: boolean; hasAbout: boolean; priority: PriorityConfig; approved?: Record<string, number>; /** total de ideias (de qualquer estágio) por assunto */ ideaTotals?: Record<string, number>; initialSelected?: string | null;
 }) {
   const router = useRouter();
   const [, start] = useTransition();
@@ -36,7 +36,7 @@ export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout
   const [over, setOver] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const [ai, setAi] = useState<{ parent: TNode | null } | null>(null);
-  // celular: o painel do território vira uma folha (abre pelo "detalhes" da barra do nó) e o arraste vira "Mover para…"
+  // celular: o painel do assunto vira uma folha (abre pelo "detalhes" da barra do nó) e o arraste vira "Mover para…"
   const [sheet, setSheet] = useState(false);
   const [ptab, setPtab] = useState<'tema' | 'personas'>('tema');
   const [fine, setFine] = useState(true);
@@ -78,7 +78,7 @@ export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout
 
   async function add(parentId: string | null, afterId?: string) {
     setErr('');
-    const r = await createNode(lens?.id ?? null, parentId, 'Novo território', afterId);
+    const r = await createNode(lens?.id ?? null, parentId, 'Novo assunto', afterId);
     if (r.error || !r.node) { setErr(r.error ?? 'Não foi possível criar.'); return; }
     setNodes((a) => [...a.map((x) => (afterId && x.parentId === r.node!.parentId && x.position >= r.node!.position ? { ...x, position: x.position + 1 } : x)), r.node!]);
     if (parentId) setCollapsed((s) => { const n = new Set(s); n.delete(parentId); return n; });
@@ -95,7 +95,7 @@ export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout
     const lines = [
       `Excluir “${n.name}”?`, '',
       'Isso apaga de forma definitiva:',
-      k ? `• ${k} ${k === 1 ? 'subtema dentro dele' : 'subtemas dentro dele'}` : '• o território (não há subtemas dentro dele)',
+      k ? `• ${k} ${k === 1 ? 'subtema dentro dele' : 'subtemas dentro dele'}` : '• o assunto (não há subtemas dentro dele)',
       links ? `• ${links} ${links === 1 ? 'ligação com persona' : 'ligações com personas'}${trs ? `, incluindo ${trs} ${trs === 1 ? 'tradução escrita' : 'traduções escritas'}` : ''}` : '',
       ideas ? `\nAs ${ideas} ${ideas === 1 ? 'ideia de conteúdo criada' : 'ideias de conteúdo criadas'} neste tema NÃO são apagadas, mas perdem a ligação com o mapa (ficam só com o nome do caminho em texto).` : '',
       '\nEsta ação não pode ser desfeita.',
@@ -121,7 +121,7 @@ export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout
 
   const move = (id: string, parentId: string | null) => {
     const cur = nodes.find((x) => x.id === id); if (!cur || cur.parentId === parentId) return;
-    if (parentId && descendantIds(nodes, id).has(parentId)) { setErr('Não dá para mover um território para dentro dele mesmo.'); return; }
+    if (parentId && descendantIds(nodes, id).has(parentId)) { setErr('Não dá para mover um assunto para dentro dele mesmo.'); return; }
     const prev = nodes; setErr('');
     setNodes((a) => a.map((x) => (x.id === id ? { ...x, parentId } : x)));
     if (parentId) setCollapsed((s) => { const n = new Set(s); n.delete(parentId); return n; });
@@ -184,7 +184,7 @@ export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout
       <div className="tr-main">
         <div className="tr-bar">
           <div className="row-actions">
-            <button type="button" className="btn small primary" onClick={() => setAi({ parent: null })}><IconSpark /> Gerar territórios</button>
+            <button type="button" className="btn small primary" onClick={() => setAi({ parent: null })}><IconSpark /> Gerar assuntos</button>
             <button type="button" className="btn small" onClick={() => add(null)}><IconPlus /> Área de 1º nível</button>
           </div>
           <div className="row-actions">
@@ -192,7 +192,7 @@ export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout
               <ReclassifyButton className="tr-menu-item" target={lens ? { scope: 'persona', personaId: lens.id } : { scope: 'all' }} count={vis.nodes.length - vis.context.size} label={lens ? 'Reclassificar o que esta persona enxerga' : 'Reclassificar o mapa todo'} disabled={!hasKey || !priority.criteria.length} onError={setErr} />
               <button type="button" className="tr-menu-item" data-close onClick={() => setCollapsed(new Set(parents))} disabled={!parents.length}>Recolher tudo</button>
               <button type="button" className="tr-menu-item" data-close onClick={() => setCollapsed(new Set())} disabled={!collapsed.size}>Expandir tudo</button>
-              <p className="tr-menu-note"><kbd>Tab</kbd> filho · <kbd>Enter</kbd> irmão · <kbd>F2</kbd> renomear · <kbd>Espaço</kbd> recolher. Arraste um território sobre outro para mudar o pai.</p>
+              <p className="tr-menu-note"><kbd>Tab</kbd> filho · <kbd>Enter</kbd> irmão · <kbd>F2</kbd> renomear · <kbd>Espaço</kbd> recolher. Arraste um assunto sobre outro para mudar o pai.</p>
             </Menu>
             <div className="tr-zoom" role="group" aria-label="Zoom">
               <button type="button" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.1).toFixed(2)))} aria-label="Diminuir">−</button>
@@ -215,10 +215,10 @@ export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout
                 onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData('text/plain') || drag; setDrag(null); setOver(null); if (id) move(id, null); }}>
                 {lens ? (
                   <><span className="pe-av" style={{ background: personaColor }}>{initialsOf(lens.name)}</span>
-                  <div title={`${lens.name} · ${vis.nodes.length - vis.context.size} ${vis.nodes.length - vis.context.size === 1 ? 'território' : 'territórios'}`}><b>{splitPersonaName(lens.name).first}</b><small>{splitPersonaName(lens.name).label || lens.role || 'visão desta persona'}</small></div></>
+                  <div title={`${lens.name} · ${vis.nodes.length - vis.context.size} ${vis.nodes.length - vis.context.size === 1 ? 'assunto' : 'assuntos'}`}><b>{splitPersonaName(lens.name).first}</b><small>{splitPersonaName(lens.name).label || lens.role || 'visão desta persona'}</small></div></>
                 ) : (
                   <><span className="pe-av" style={{ background: personaColor }}>{initialsOf(brandName) || 'M'}</span>
-                  <div title={brandName}><b>{brandName}</b><small>{nodes.length} {nodes.length === 1 ? 'território' : 'territórios'} no mapa</small></div></>
+                  <div title={brandName}><b>{brandName}</b><small>{nodes.length} {nodes.length === 1 ? 'assunto' : 'assuntos'} no mapa</small></div></>
                 )}
               </div>
 
@@ -238,7 +238,7 @@ export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout
                     onDoubleClick={(e) => { e.stopPropagation(); startEdit(n.id, n.name); }}>
                     {editing === n.id ? (
                       <input className="tr-edit" autoFocus value={draft} maxLength={80} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setDraft(e.target.value)}
-                        onBlur={() => commitEdit(n.id)} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') commitEdit(n.id); if (e.key === 'Escape') setEditing(null); }} aria-label="Nome do território" />
+                        onBlur={() => commitEdit(n.id)} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') commitEdit(n.id); if (e.key === 'Escape') setEditing(null); }} aria-label="Nome do assunto" />
                     ) : (
                       <span className="tr-name" title={n.description || n.name}>{n.name}</span>
                     )}
@@ -261,8 +261,8 @@ export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout
                         <button type="button" onClick={() => addChild(n.id)} title="Adicionar subtema (Tab)" aria-label="Adicionar subtema">↳ subtema</button>
                         <button type="button" onClick={() => addSibling(n)} title="Adicionar irmão (Enter)" aria-label="Adicionar irmão">↓ irmão</button>
                         <button type="button" onClick={() => setAi({ parent: n })} title="Gerar subtemas com IA" aria-label="Gerar subtemas com IA"><IconSpark /> subtemas</button>
-                                                <button type="button" onClick={() => duplicate(n)} title="Duplicar este território e o que há dentro dele" aria-label="Duplicar território"><IconCopy /></button>
-                        <button type="button" className="danger" onClick={() => remove(n)} title="Excluir este território (pede confirmação)" aria-label="Excluir território"><IconTrash /></button>
+                                                <button type="button" onClick={() => duplicate(n)} title="Duplicar este assunto e o que há dentro dele" aria-label="Duplicar assunto"><IconCopy /></button>
+                        <button type="button" className="danger" onClick={() => remove(n)} title="Excluir este assunto (pede confirmação)" aria-label="Excluir assunto"><IconTrash /></button>
                       </div>
                     )}
                   </div>
@@ -302,13 +302,13 @@ export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout
                 <Link href={`/admin/ideias?t=${sel.id}&ver=1`} className="btn small ghost">Ver ideias</Link>
               </div>
             </div>
-            <div className="tr-ptabs" role="tablist" aria-label="Seções do território">
+            <div className="tr-ptabs" role="tablist" aria-label="Seções do assunto">
               {([['tema', 'Tema', ''], ['personas', 'Personas', effectivePersonas(nodes, sel.id).length ? String(effectivePersonas(nodes, sel.id).length) : '']] as const).map(([k, label, badge]) => (
                 <button key={k} type="button" role="tab" aria-selected={ptab === k} className={ptab === k ? 'on' : ''} onClick={() => setPtab(k)}>{label}{badge && <i>{badge}</i>}</button>
               ))}
             </div>
             {ptab === 'tema' && (<>
-            <div className="field"><label htmlFor="td">Descrição</label><textarea id="td" key={sel.id} rows={4} defaultValue={sel.description} maxLength={400} placeholder="O que entra neste território e por que importa" onBlur={(e) => saveDesc(sel, e.target.value)} /></div>
+            <div className="field"><label htmlFor="td">Descrição</label><textarea id="td" key={sel.id} rows={4} defaultValue={sel.description} maxLength={400} placeholder="O que entra neste assunto e por que importa" onBlur={(e) => saveDesc(sel, e.target.value)} /></div>
             <div className="field">
               <label htmlFor="ts">Prioridade (score 1 a 100)</label>
               <div className="tr-score-box" style={{ ['--c' as string]: levelOf(sel.score, priority.levels)?.color }}>
@@ -340,7 +340,7 @@ export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout
                         <div className="tr-bridge-who">
                           <span className="pe-av sm" style={{ background: colorOf(pid) }}>{initialsOf(p?.name ?? '?')}</span>
                           <b title={p?.name}>{p ? splitPersonaName(p.name).first : 'Persona'}</b>
-                          {!own && <em title="Herdada de um território acima">herdada</em>}
+                          {!own && <em title="Herdada de um assunto acima">herdada</em>}
                           <span className="grow" />
                           <Link href={`/admin/ideias?t=${sel.id}&p=${pid}`} className="tr-mini" title="Gerar ideias para esta persona neste tema">💡</Link>
                           {own && <button type="button" className="tr-mini" onClick={() => unlink(sel, pid)} title="Desligar esta persona deste tema" aria-label="Desligar persona">×</button>}
@@ -360,12 +360,12 @@ export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout
               );
             })()}
             </>)}
-            <div className="tr-meta">{kidsCount(sel.id)} {kidsCount(sel.id) === 1 ? 'território dentro' : 'territórios dentro'} · {sel.source === 'ai' ? 'criado pela IA' : 'criado à mão'}</div>
+            <div className="tr-meta">{kidsCount(sel.id)} {kidsCount(sel.id) === 1 ? 'assunto dentro' : 'assuntos dentro'} · {sel.source === 'ai' ? 'criado pela IA' : 'criado à mão'}</div>
             <div className="tr-actions">
               <button type="button" className="btn small" onClick={() => setAi({ parent: sel })}><IconSpark /> Subtemas com IA</button>
               <button type="button" className="btn small" onClick={() => addChild(sel.id)}><IconPlus /> Subtema</button>
               <button type="button" className="btn small" onClick={() => addSibling(sel)}><IconPlus /> Irmão</button>
-              <button type="button" className="btn small ghost danger" onClick={() => remove(sel)} title="Excluir este território (pede confirmação)"><IconTrash /> Excluir</button>
+              <button type="button" className="btn small ghost danger" onClick={() => remove(sel)} title="Excluir este assunto (pede confirmação)"><IconTrash /> Excluir</button>
               <Menu label="Mais" align="right">
                 <ReclassifyButton className="tr-menu-item" target={{ scope: 'node', nodeId: sel.id }} count={kidsCount(sel.id) + 1} label={kidsCount(sel.id) ? 'Reclassificar este e filhos' : 'Reclassificar'} disabled={!hasKey || !priority.criteria.length} onError={setErr} />
                 <button type="button" className="tr-menu-item" data-close onClick={() => startEdit(sel.id, sel.name)}><IconEdit /> Renomear</button>
@@ -378,10 +378,10 @@ export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout
             <b className="tr-panel-title">{lens ? lens.name : brandName}</b>
             {lens?.role && <div className="tr-meta">{lens.role}</div>}
             <p className="muted tr-tagline">{lens ? lens.tagline : 'O mapa de temas da marca: os assuntos sobre os quais você quer ser lembrado. Escolha um tema e gere ideias para ele.'}</p>
-            <div className="tr-meta">{lens ? <>{vis.nodes.length - vis.context.size} {vis.nodes.length - vis.context.size === 1 ? 'território' : 'territórios'} que esta persona enxerga, de {nodes.length} no mapa</> : <>{nodes.length} {nodes.length === 1 ? 'território' : 'territórios'} no mapa</>}</div>
+            <div className="tr-meta">{lens ? <>{vis.nodes.length - vis.context.size} {vis.nodes.length - vis.context.size === 1 ? 'assunto' : 'assuntos'} que esta persona enxerga, de {nodes.length} no mapa</> : <>{nodes.length} {nodes.length === 1 ? 'assunto' : 'assuntos'} no mapa</>}</div>
             <p className="muted">Clique num tema para gerar ideias para ele, editar ou ligar personas.</p>
             <div className="tr-actions">
-              <button type="button" className="btn small primary" onClick={() => setAi({ parent: null })}><IconSpark /> Gerar territórios</button>
+              <button type="button" className="btn small primary" onClick={() => setAi({ parent: null })}><IconSpark /> Gerar assuntos</button>
               <button type="button" className="btn small" onClick={() => add(null)}><IconPlus /> Área de 1º nível</button>
             </div>
           </>
@@ -393,7 +393,7 @@ export function MindMap({ lens, personas, brandName, nodes: n0, hasKey, hasAbout
   );
 }
 
-/** Destinos possíveis para mover um território (qualquer outro, menos ele mesmo e o que está dentro dele), em ordem de árvore. */
+/** Destinos possíveis para mover um assunto (qualquer outro, menos ele mesmo e o que está dentro dele), em ordem de árvore. */
 function moveTargets(nodes: TNode[], id: string) {
   const bad = descendantIds(nodes, id);
   const out: { id: string; name: string; depth: number }[] = [];

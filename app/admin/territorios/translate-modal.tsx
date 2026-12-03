@@ -11,7 +11,7 @@ import type { PersonaLite } from './mind-map';
 const COST_BASE = 0.01, COST_PER_PERSONA = 0.006;
 const initialsOf = (n: string) => n.replace(/,.*/, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
 
-/** Traduz um território para o dia a dia das personas, em 2 passos: 1) quais personas; 2) revisar e editar cada tradução antes de salvar. */
+/** Traduz um assunto para o dia a dia das personas, em 2 passos: 1) quais personas; 2) revisar e editar cada tradução antes de salvar. */
 export function TranslateModal({ node, personas, linked, translated, preselect, hasKey, hasAbout, onClose, onSaved }: {
   node: { id: string; name: string; path: string }; personas: PersonaLite[]; /** personas que já enxergam o tema */ linked: string[]; /** personas que já têm tradução (própria ou herdada) */ translated: string[]; preselect?: string[];
   hasKey: boolean; hasAbout: boolean; onClose: () => void; onSaved?: (items: { personaId: string; translation: string }[]) => void;
@@ -34,7 +34,7 @@ export function TranslateModal({ node, personas, linked, translated, preselect, 
     try {
       const r = await fetch('/api/territories/translate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ territoryId: node.id, personaIds: [...pick], instructions }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || 'Não foi possível traduzir o território.');
+      if (!r.ok) throw new Error(j.error || 'Não foi possível traduzir o assunto.');
       setItems(j.items); setStep('review');
     } catch (e) { setErr(e instanceof Error ? e.message : 'Erro inesperado.'); } finally { setBusy(false); }
   }
@@ -47,7 +47,7 @@ export function TranslateModal({ node, personas, linked, translated, preselect, 
 
   return (
     <div className="pe-overlay center" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="pe-modal" role="dialog" aria-modal="true" aria-label="Traduzir território para as personas">
+      <div className="pe-modal" role="dialog" aria-modal="true" aria-label="Traduzir assunto para as personas">
         <header>
           <h2>{step === 'ask' ? 'Traduzir para as personas' : 'Revise as traduções'}</h2>
           <button type="button" className="btn small ghost" onClick={onClose} aria-label="Fechar">✕</button>

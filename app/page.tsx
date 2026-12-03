@@ -52,7 +52,7 @@ const VIDEO_FEATURES: Feat[] = [
 
 const STRATEGY: { icon: keyof typeof I; kicker: string; title: React.ReactNode; text: string; points: string[]; mock: 'personas' | 'map' | 'board' }[] = [
   { icon: 'target', kicker: 'Personas', title: <>Quem você quer <em>alcançar</em></>, text: 'Descreva o seu público e a IA propõe grupos e personas realistas, com dores, objetivos e objeções. Peça personas só para um grupo, refine uma a uma e arraste entre os grupos.', points: ['Grupos e personas gerados por IA, com instruções opcionais', 'Linguagem do dia a dia, sem jargão', 'Refinar com IA em cada persona'], mock: 'personas' },
-  { icon: 'map', kicker: 'Territórios', title: <>O mapa dos <em>temas</em></>, text: 'Um mapa mental com os temas da marca. Parta das dores de uma persona ou de um debate maior e traduza cada tema para o dia a dia de cada persona.', points: ['Mapa único com lente por persona e matriz de cobertura', 'Tradução do tema para cada persona, escrita pela IA e revisada por você', 'Prioridade por critérios que você define'], mock: 'map' },
+  { icon: 'map', kicker: 'Assuntos', title: <>O mapa dos <em>temas</em></>, text: 'Um mapa mental com os temas da marca. Parta das dores de uma persona ou de um debate maior e traduza cada tema para o dia a dia de cada persona.', points: ['Mapa único com lente por persona e matriz de cobertura', 'Tradução do tema para cada persona, escrita pela IA e revisada por você', 'Prioridade por critérios que você define'], mock: 'map' },
   { icon: 'bulb', kicker: 'Ideias de conteúdo', title: <>Histórias que <em>sustentam</em> o post</>, text: 'Cada ideia reúne dor, impacto, causa, guia, argumentos, ganho, desejo e CTA. Defina o objetivo, refine bloco a bloco e acompanhe no quadro por estágio.', points: ['Quadro Ideia, Aprovada e Já usada, com arrastar e soltar', 'A IA lê as ideias que já existem para não repetir', 'Um clique cria o roteiro ou o post'], mock: 'board' },
 ];
 
@@ -83,7 +83,7 @@ export default async function Home() {
           <div className={s.flow} aria-hidden>
             <div className={s.node}><span className={s.nk}>Persona</span><div className={s.av}>H</div><b>Helena, a engenheira que mora fora</b><small>quer ajudar os jovens de lá</small></div>
             <i className={s.arrow} />
-            <div className={s.node}><span className={s.nk}>Território</span><div className={s.tree}><u>Acesso ao ensino superior</u><u className={s.sb}>Custos e bolsas</u><u className={s.sb}>Primeiro estágio</u></div></div>
+            <div className={s.node}><span className={s.nk}>Assunto</span><div className={s.tree}><u>Acesso ao ensino superior</u><u className={s.sb}>Custos e bolsas</u><u className={s.sb}>Primeiro estágio</u></div></div>
             <i className={s.arrow} />
             <div className={s.node}><span className={s.nk}>Ideia</span><div className={s.lines}><i className={s.hi} /><i /><i className={s.sm} /></div><small>dor · argumentos · CTA</small></div>
             <i className={s.arrow} />
@@ -128,8 +128,8 @@ export default async function Home() {
           </div>
 
           <div className={s.paths}>
-            <div className={s.path}><h3 className={s.serif}>Persona <em>→</em> território <em>→</em> ideia</h3><p>Parta das dores de uma pessoa: o que ela vive, teme e precisa decidir. Os temas nascem da vida dela.</p></div>
-            <div className={s.path}><h3 className={s.serif}>Território <em>→</em> persona <em>→</em> ideia</h3><p>Parta de um tema maior, um debate coletivo, e traduza para cada persona. O que é de todos também chega a cada um.</p></div>
+            <div className={s.path}><h3 className={s.serif}>Persona <em>→</em> assunto <em>→</em> ideia</h3><p>Parta das dores de uma pessoa: o que ela vive, teme e precisa decidir. Os temas nascem da vida dela.</p></div>
+            <div className={s.path}><h3 className={s.serif}>Assunto <em>→</em> persona <em>→</em> ideia</h3><p>Parta de um tema maior, um debate coletivo, e traduza para cada persona. O que é de todos também chega a cada um.</p></div>
           </div>
         </section>
 
@@ -232,7 +232,7 @@ export default async function Home() {
           <h2 className={`${s.h2} ${s.serif}`}>Quatro passos e <em>pronto.</em></h2>
           <div className={s.steps4}>
             <div className={s.step}><b>1</b><h3 className={s.serif}>Configure a marca</h3><p>O que a organização faz, tom de voz, regras, cores e @ de cada rede. Vale para tudo.</p></div>
-            <div className={s.step}><b>2</b><h3 className={s.serif}>Desenhe a estratégia</h3><p>Personas, territórios e ideias, pelo caminho que fizer mais sentido para você.</p></div>
+            <div className={s.step}><b>2</b><h3 className={s.serif}>Desenhe a estratégia</h3><p>Personas, assuntos e ideias, pelo caminho que fizer mais sentido para você.</p></div>
             <div className={s.step}><b>3</b><h3 className={s.serif}>Produza</h3><p>Posts de imagem e roteiros de vídeo, um a um ou em lote, a partir das ideias.</p></div>
             <div className={s.step}><b>4</b><h3 className={s.serif}>Revise e baixe</h3><p>Ajuste com a IA, aprove e baixe os arquivos. Nada é publicado sozinho.</p></div>
           </div>

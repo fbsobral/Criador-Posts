@@ -12,7 +12,7 @@ const GUIDE = `Descreva com detalhes:
 • Sobre quais temas quer ser referência
 • O que ela NÃO faz (limites)`;
 
-/** "O que a organização faz": a base dos territórios. Editável por administradores; vale para toda geração com IA. */
+/** "O que a organização faz": a base dos assuntos. Editável por administradores; vale para toda geração com IA. */
 export function AboutCard({ about, canEdit }: { about: string; canEdit: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -32,7 +32,7 @@ export function AboutCard({ about, canEdit }: { about: string; canEdit: boolean 
     <>
       <div className={`tr-about${empty ? ' empty' : ''}`}>
         <span className="tr-about-label">O que a organização faz</span>
-        <span className="tr-about-text" title={summary}>{empty ? 'Ainda não definido. Os territórios ficam mais úteis quando partem da sua oferta.' : summary}</span>
+        <span className="tr-about-text" title={summary}>{empty ? 'Ainda não definido. Os assuntos ficam mais úteis quando partem da sua oferta.' : summary}</span>
         {canEdit
           ? <button type="button" className={`btn small${empty ? ' primary' : ' ghost'}`} onClick={() => { setText(about); setEditing(true); }}><IconEdit /> {empty ? 'Descrever' : 'Editar'}</button>
           : empty && <small className="muted">Peça a um administrador.</small>}
@@ -42,7 +42,7 @@ export function AboutCard({ about, canEdit }: { about: string; canEdit: boolean 
           <div className="pe-modal" role="dialog" aria-modal="true" aria-label="O que a organização faz">
             <header><h2>O que a organização faz</h2><button type="button" className="btn small ghost" onClick={() => { setText(about); setEditing(false); setErr(''); }} aria-label="Fechar">✕</button></header>
             <div className="pe-modal-body">
-              <p className="muted">É a base dos territórios: eles nascem do que a persona busca <b>e</b> do que a sua organização pode falar com autoridade. Também alimenta personas, posts e roteiros.</p>
+              <p className="muted">É a base dos assuntos: eles nascem do que a persona busca <b>e</b> do que a sua organização pode falar com autoridade. Também alimenta personas, posts e roteiros.</p>
               <textarea id="about" rows={10} value={text} onChange={(e) => setText(e.target.value)} maxLength={3000} placeholder={GUIDE} autoFocus />
               {err && <div className="notice err">{err}</div>}
             </div>

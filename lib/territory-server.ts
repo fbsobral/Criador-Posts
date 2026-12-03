@@ -3,7 +3,7 @@ import { db } from '@/db';
 import { personas, territories, territoryPersonas } from '@/db/schema';
 import { PUBLICO_ID, effectivePersonas, type TLink, type TNode } from '@/lib/territory';
 
-/** O mapa inteiro da marca (uma árvore só), com as personas ligadas a cada território. */
+/** O mapa inteiro da marca (uma árvore só), com as personas ligadas a cada assunto. */
 export async function loadTerritoryNodes(brandId: string): Promise<TNode[]> {
   const [rows, links] = await Promise.all([
     db.select({ id: territories.id, personaId: territories.personaId, parentId: territories.parentId, name: territories.name, description: territories.description, position: territories.position, source: territories.source, score: territories.score, scoreReason: territories.scoreReason })
@@ -15,7 +15,7 @@ export async function loadTerritoryNodes(brandId: string): Promise<TNode[]> {
   return rows.map((r) => ({ ...r, personaId: r.personaId ?? PUBLICO_ID, links: by.get(r.id) ?? [] }));
 }
 
-/** Garante que a persona enxerga o território (ligação própria ou herdada). Não mexe se já enxerga. */
+/** Garante que a persona enxerga o assunto (ligação própria ou herdada). Não mexe se já enxerga. */
 export async function ensureLink(brandId: string, nodes: TNode[], territoryId: string, personaId: string, source: 'ai' | 'manual' = 'manual') {
   if (effectivePersonas(nodes, territoryId).includes(personaId)) return;
   await db.insert(territoryPersonas).values({ brandId, territoryId, personaId, source }).onConflictDoNothing();

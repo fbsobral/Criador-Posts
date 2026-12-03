@@ -61,7 +61,7 @@ export function PersonaBoard({ groups: g0, people: p0, icp, hasKey }: { groups: 
   };
   const bulkRemove = () => {
     const ids = [...sel]; if (!ids.length) return;
-    if (!confirm(`Excluir ${ids.length} ${ids.length === 1 ? 'persona' : 'personas'}? Os territórios delas também serão excluídos. Isso não pode ser desfeito.`)) return;
+    if (!confirm(`Excluir ${ids.length} ${ids.length === 1 ? 'persona' : 'personas'}? Os assuntos delas também serão excluídos. Isso não pode ser desfeito.`)) return;
     const prev = people; setPeople((a) => a.filter((p) => !sel.has(p.id)));
     start(async () => { try { const r = await deletePersonas(ids); if (r.error) { setErr(r.error); setPeople(prev); } else { setSel(new Set()); router.refresh(); } } catch (e) { setErr(actionErrorMessage(e)); setPeople(prev); } });
   };
@@ -89,8 +89,8 @@ export function PersonaBoard({ groups: g0, people: p0, icp, hasKey }: { groups: 
   return (
     <div className="page pe-page">
       <PageHead
-        title="Personas"
-        description={empty ? 'Quem você quer alcançar. Descreva o seu ICP e a IA sugere personas agrupadas por segmento.' : `${people.length} ${people.length === 1 ? 'persona' : 'personas'} em ${groups.length} ${groups.length === 1 ? 'grupo' : 'grupos'}. Arraste os cartões entre os grupos.`}
+        title="Públicos"
+        description={empty ? 'Os tipos de pessoa que você quer alcançar (as personas). Conte quem são e a IA monta os perfis, agrupados por segmento.' : `${people.length} ${people.length === 1 ? 'persona' : 'personas'} em ${groups.length} ${groups.length === 1 ? 'grupo' : 'grupos'}. Arraste os cartões entre os grupos.`}
         actions={<>
           <button type="button" className="btn" onClick={() => setAdding(true)}><IconPlus /> Novo grupo</button>
           <button type="button" className="btn" onClick={() => setGroupAi(true)} disabled={!hasKey} title={hasKey ? undefined : 'A IA não está configurada neste servidor'}><IconSpark /> Gerar grupos com IA</button>

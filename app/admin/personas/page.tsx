@@ -4,7 +4,7 @@ import { brandSettings, personaGroups, personas } from '@/db/schema';
 import { getCtx } from '@/lib/ctx';
 import { PersonaBoard } from './board';
 
-export const metadata = { title: 'Personas' };
+export const metadata = { title: 'Públicos' };
 
 export default async function PersonasPage() {
   const c = (await getCtx())!;

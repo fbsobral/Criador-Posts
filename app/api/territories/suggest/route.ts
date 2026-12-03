@@ -12,7 +12,7 @@ import { TOO_MANY, rateLimit } from '@/lib/rate-limit';
 
 export const maxDuration = 120;
 
-/** Sugere territórios (de uma persona, ou temas macro sem persona) considerando TUDO que já existe no mapa da marca. Não grava: o usuário aprova antes. */
+/** Sugere assuntos (de uma persona, ou temas macro sem persona) considerando TUDO que já existe no mapa da marca. Não grava: o usuário aprova antes. */
 export async function POST(req: Request) {
   const c = await getCtx();
   if (!c) return Response.json({ error: 'Não autorizado' }, { status: 401 });
@@ -25,8 +25,8 @@ export async function POST(req: Request) {
 
   const mine = await loadTerritoryNodes(c.brandId); // o mapa é um só, da marca inteira
   const parentId = typeof b?.parentId === 'string' && b.parentId ? b.parentId : null;
-  if (parentId && !mine.some((n) => n.id === parentId)) return Response.json({ error: 'Território não encontrado.' }, { status: 404 });
-  if (mode === 'expand' && !parentId) return Response.json({ error: 'Escolha o território que será expandido.' }, { status: 400 });
+  if (parentId && !mine.some((n) => n.id === parentId)) return Response.json({ error: 'Assunto não encontrado.' }, { status: 404 });
+  if (mode === 'expand' && !parentId) return Response.json({ error: 'Escolha o assunto que será expandido.' }, { status: 400 });
 
   const count = Math.min(MAX_TERRITORY_NODES_PER_RUN, Math.max(1, Math.round(Number(b?.count)) || (mode === 'first' ? 6 : 5)));
   const depth = Math.min(4, Math.max(1, Math.round(Number(b?.depth)) || (mode === 'full' ? 3 : 1)));
@@ -49,6 +49,6 @@ export async function POST(req: Request) {
     });
     return Response.json({ nodes: r.nodes });
   } catch (e) {
-    return Response.json({ error: e instanceof AiError ? e.message : 'Não foi possível sugerir territórios.' }, { status: e instanceof AiError && e.retryable ? 503 : 502 });
+    return Response.json({ error: e instanceof AiError ? e.message : 'Não foi possível sugerir assuntos.' }, { status: e instanceof AiError && e.retryable ? 503 : 502 });
   }
 }

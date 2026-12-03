@@ -13,7 +13,7 @@ import { IconSpark } from '../../icons';
 import { TerritorySelect, pairStatus } from './territory-select';
 import { ExtraPersonas, PersonaOptions, personaList, type PersonaOpt } from './persona-options';
 
-/** Gera ideias com IA em 2 passos: 1) persona, território e quantidade; 2) revisar o que entra. */
+/** Gera ideias com IA em 2 passos: 1) persona, assunto e quantidade; 2) revisar o que entra. */
 export function IdeaModal({ personas, options, initialPersona, initialTerritory, hasKey, hasAbout, onClose }: {
   personas: PersonaOpt[]; options: TerritoryOption[]; initialPersona: string; initialTerritory: string; hasKey: boolean; hasAbout: boolean; onClose: () => void;
 }) {
@@ -84,17 +84,17 @@ export function IdeaModal({ personas, options, initialPersona, initialTerritory,
                       </>
                     ) : <PersonaOptions personas={personas} />}
                   </select>
-                  {persona === PUBLICO_ID && <small className="muted">Sem persona, a dor sai como <b>afirmação sobre o tema</b> (um fato do mercado ou do território), não como fala em primeira pessoa.</small>}
+                  {persona === PUBLICO_ID && <small className="muted">Sem persona, a dor sai como <b>afirmação sobre o tema</b> (um fato do mercado ou do assunto), não como fala em primeira pessoa.</small>}
                 </div>
                 <ExtraPersonas personas={personas} primary={persona} value={extra} onChange={setExtra} />
                 </Fragment>
               ) : (
                 <div className="field" key="t">
-                  <label htmlFor="it">Território {from === 'persona' && <span className="muted">(opcional)</span>}</label>
-                  <TerritorySelect id="it" options={options} persona={main} value={territory} onChange={(t) => { setTerritory(t); if (noPersonaTheme(t)) setPersona(PUBLICO_ID); }} empty="Sem território específico" />
-                  {options.length === 0 && <small className="muted">O mapa ainda não tem territórios.</small>}
+                  <label htmlFor="it">Assunto {from === 'persona' && <span className="muted">(opcional)</span>}</label>
+                  <TerritorySelect id="it" options={options} persona={main} value={territory} onChange={(t) => { setTerritory(t); if (noPersonaTheme(t)) setPersona(PUBLICO_ID); }} empty="Sem assunto específico" />
+                  {options.length === 0 && <small className="muted">O mapa ainda não tem assuntos.</small>}
                   {from === 'persona' && territory && noPersonaTheme(territory) && persona === PUBLICO_ID && <small className="muted">Nenhuma persona está ligada a este tema, por isso a ideia já vem para o <b>público geral</b>. Você pode escolher uma persona acima.</small>}
-                  {from === 'territory' && <small className="muted">Sem persona, a dor sai como <b>afirmação sobre o tema</b> (um fato do mercado ou do território), não como fala em primeira pessoa.</small>}
+                  {from === 'territory' && <small className="muted">Sem persona, a dor sai como <b>afirmação sobre o tema</b> (um fato do mercado ou do assunto), não como fala em primeira pessoa.</small>}
                   {pair === 'translated' && <small className="muted">✓ Já existe a tradução deste tema para esta persona; a IA vai usá-la como ponte.</small>}
                   {pair === 'new' && <small className="muted">Esta persona ainda não está ligada a este tema: ao salvar as ideias, a ligação é criada.</small>}
                 </div>
@@ -107,8 +107,8 @@ export function IdeaModal({ personas, options, initialPersona, initialTerritory,
                 <summary>Instruções extras <span className="muted">(opcional)</span></summary>
                 <textarea rows={3} value={instructions} onChange={(e) => setInstructions(e.target.value)} maxLength={1200} placeholder="Ex.: Foque em quem paga aluguel. Use a imagem de “casa” como metáfora." />
               </details>
-              <div className="notice info">A IA escreve a <b>dor em linguagem de rua</b>, o <b>impacto</b>, a <b>causa</b>, o <b>guia</b> (enquadramento progressista, à la Lakoff), os <b>argumentos</b> que sustentam a solução, o <b>ganho</b>, o <b>desejo</b> e a <b>CTA</b>, sem repetir as ideias que já existem para este território.</div>
-              {!hasAbout && <div className="notice warn">Você ainda não descreveu <b>o que a organização faz</b> (em Territórios). Sem isso, os argumentos e a CTA ficam genéricos.</div>}
+              <div className="notice info">A IA escreve a <b>dor em linguagem de rua</b>, o <b>impacto</b>, a <b>causa</b>, o <b>guia</b> (enquadramento progressista, à la Lakoff), os <b>argumentos</b> que sustentam a solução, o <b>ganho</b>, o <b>desejo</b> e a <b>CTA</b>, sem repetir as ideias que já existem para este assunto.</div>
+              {!hasAbout && <div className="notice warn">Você ainda não descreveu <b>o que a organização faz</b> (em Assuntos). Sem isso, os argumentos e a CTA ficam genéricos.</div>}
               {!hasKey && <div className="notice warn">A IA não está configurada neste servidor (falta a <code>ANTHROPIC_API_KEY</code>).</div>}
               {busy && <div className="notice info" role="status">A IA está escrevendo as ideias. Leva cerca de 20 a 50 segundos; mantenha esta janela aberta.</div>}
               {err && <div className="notice err">{err}</div>}

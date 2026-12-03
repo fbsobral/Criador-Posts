@@ -10,7 +10,7 @@ import { DeleteAsset, UploadButton } from './gallery-actions';
 import { PageHead, EmptyState } from '../ui';
 import { IconImage } from '../../icons';
 
-export const metadata = { title: 'Imagens' };
+export const metadata = { title: 'Minhas imagens' };
 
 export default async function GalleryPage({ searchParams }: { searchParams: Promise<{ q?: string; imported?: string; posts?: string }> }) {
   const { q = '', imported, posts: postsChanged } = await searchParams;
@@ -22,7 +22,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="page">
-      <PageHead title="Imagens" description={total === 0 ? 'As imagens da marca ficam aqui, para reaproveitar em outros posts.' : `${total} ${total === 1 ? 'imagem' : 'imagens'} em ${c.brandName} (${ai} geradas com IA).`} actions={<UploadButton />} />
+      <PageHead title="Minhas imagens" description={total === 0 ? 'As imagens da marca ficam aqui, para reaproveitar em outros posts.' : `${total} ${total === 1 ? 'imagem' : 'imagens'} em ${c.brandName} (${ai} geradas com IA).`} actions={<UploadButton />} />
 
       {imported !== undefined && (
         <div className="notice ok" style={{ marginBottom: 18 }} role="status">

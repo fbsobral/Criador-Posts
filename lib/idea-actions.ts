@@ -26,7 +26,7 @@ const str = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
 const done = () => revalidatePath('/admin/ideias');
 const STATUSES = ['idea', 'approved', 'used'];
 
-/** Valida as personas/território do usuário (qualquer combinação) e devolve os nomes (guardados como texto na ideia). Duas ou mais personas = público amplo. */
+/** Valida as personas/assunto do usuário (qualquer combinação) e devolve os nomes (guardados como texto na ideia). Duas ou mais personas = público amplo. */
 async function resolve(brandId: string, i: { personaId: string | null; personaIds?: string[]; territoryId: string | null; territory: string }) {
   const wanted = (i.personaIds?.length ? i.personaIds : i.personaId ? [i.personaId] : []).filter((x) => x && x !== PUBLICO_ID);
   const found = await loadPersonas(brandId, wanted);
@@ -38,9 +38,9 @@ async function resolve(brandId: string, i: { personaId: string | null; personaId
   if (i.territoryId) {
     const all = await loadTerritoryNodes(brandId);
     const me = all.find((n) => n.id === i.territoryId);
-    if (!me) return { error: 'Território não encontrado.' as const };
+    if (!me) return { error: 'Assunto não encontrado.' as const };
     territoryId = me.id; territory = pathOf(all, me.id).join(' › ');
-    // a dupla persona × território passou a existir: garante a ligação (aparece na matriz do mapa)
+    // a dupla persona × assunto passou a existir: garante a ligação (aparece na matriz do mapa)
     if (personaIds.length) { for (const pid of personaIds) await ensureLink(brandId, all, me.id, pid); revalidatePath('/admin/territorios'); }
   }
   return { personaId, personaIds, personaName, territoryId, territory };

@@ -20,14 +20,14 @@ export type IdeaInput = IdeaFields & { personaId: string | null; personaIds?: st
 export const personaIdsOf = (r: { personaId: string | null; personaIds?: string[] | null }) => (r.personaIds?.length ? r.personaIds : r.personaId ? [r.personaId] : []);
 
 export const IDEA_FIELDS: { key: keyof IdeaFields; label: string; rows: number; max: number; placeholder: string; help: string }[] = [
-  { key: 'pain', label: 'Dor (linguagem de rua)', rows: 3, max: 400, placeholder: '“Todo mês eu pago o aluguel e não sobra nada pra mim.”', help: 'Como a pessoa fala de boca, sem jargão e sem "marketês". Sem persona: uma afirmação sobre o fato ou o território, nunca uma fala em primeira pessoa.' },
-  { key: 'impact', label: 'Impacto', rows: 2, max: 400, placeholder: 'O que essa dor faz na vida dela: contas, saúde, família, tempo.', help: 'As consequências concretas da dor no dia a dia.' },
-  { key: 'cause', label: 'Causa', rows: 2, max: 400, placeholder: 'Por que isso acontece (a causa coletiva, não a culpa da pessoa).', help: 'A raiz do problema, sem culpar quem sofre.' },
-  { key: 'guide', label: 'Guia (enquadramento progressista)', rows: 3, max: 600, placeholder: 'Cuidado e proteção: uma cidade que cuida de quem mora nela, como uma casa onde todo mundo cabe.', help: 'Lakoff: o valor e a imagem que conduzem a conversa, sem repetir o discurso do outro lado nem se defender dele.' },
+  { key: 'pain', label: 'O problema (como a pessoa fala)', rows: 3, max: 400, placeholder: '“Todo mês eu pago o aluguel e não sobra nada pra mim.”', help: 'Como a pessoa fala de boca, sem jargão e sem "marketês". Sem persona: uma afirmação sobre o fato ou o assunto, nunca uma fala em primeira pessoa.' },
+  { key: 'impact', label: 'O que isso custa', rows: 2, max: 400, placeholder: 'O que essa dor faz na vida dela: contas, saúde, família, tempo.', help: 'As consequências concretas da dor no dia a dia.' },
+  { key: 'cause', label: 'Por que acontece', rows: 2, max: 400, placeholder: 'Por que isso acontece (a causa coletiva, não a culpa da pessoa).', help: 'A raiz do problema, sem culpar quem sofre.' },
+  { key: 'guide', label: 'Valor da mensagem', rows: 3, max: 600, placeholder: 'Cuidado e proteção: uma cidade que cuida de quem mora nela, como uma casa onde todo mundo cabe.', help: 'Lakoff: o valor e a imagem que conduzem a conversa, sem repetir o discurso do outro lado nem se defender dele.' },
   { key: 'args', label: 'Argumentos (o que sustenta a solução)', rows: 4, max: 700, placeholder: 'Um argumento por linha. Ex.: quem treina a entrevista antes chega ao primeiro estágio mais seguro.', help: 'Razões que sustentam a solução da dor, um por linha. São itens para considerar ao montar o roteiro ou o post, não um passo a passo.' },
-  { key: 'gain', label: 'Ganho', rows: 2, max: 400, placeholder: 'O resultado prático da dor resolvida, o oposto do impacto (ex.: sobra dinheiro no fim do mês).', help: 'O resultado racional, concreto e visível: normalmente o oposto do impacto.' },
-  { key: 'desire', label: 'Desejo', rows: 2, max: 400, placeholder: 'Como ela se sente com a dor resolvida (tranquila, respeitada, segura, livre).', help: 'O resultado emocional: o sentimento de ter a dor resolvida.' },
-  { key: 'cta', label: 'CTA', rows: 2, max: 300, placeholder: 'O próximo passo: manda pra quem passa por isso.', help: 'O convite final, claro e natural.' },
+  { key: 'gain', label: 'O que melhora', rows: 2, max: 400, placeholder: 'O resultado prático da dor resolvida, o oposto do impacto (ex.: sobra dinheiro no fim do mês).', help: 'O resultado racional, concreto e visível: normalmente o oposto do impacto.' },
+  { key: 'desire', label: 'Como a pessoa quer se sentir', rows: 2, max: 400, placeholder: 'Como ela se sente com a dor resolvida (tranquila, respeitada, segura, livre).', help: 'O resultado emocional: o sentimento de ter a dor resolvida.' },
+  { key: 'cta', label: 'Convite final', rows: 2, max: 300, placeholder: 'O próximo passo: manda pra quem passa por isso.', help: 'O convite final, claro e natural.' },
 ];
 export const EMPTY_FIELDS: IdeaFields = { pain: '', impact: '', cause: '', guide: '', args: '', gain: '', desire: '', cta: '' };
 
@@ -48,10 +48,10 @@ export const ESTIMATED_COST_IDEA_BASE = 0.01;
 
 import { buildTree, effectivePersonas, translationFor, type TNode, type TreeItem } from './territory';
 
-/** `personaIds`: quem enxerga o território (ligação própria ou herdada); `translated`: quem já tem a tradução do tema. */
+/** `personaIds`: quem enxerga o assunto (ligação própria ou herdada); `translated`: quem já tem a tradução do tema. */
 export type TerritoryOption = { id: string; label: string; path: string; depth: number; personaIds: string[]; translated: string[] };
 
-/** Territórios do mapa da marca em ordem de árvore, com o caminho completo, para os seletores. */
+/** Assuntos do mapa da marca em ordem de árvore, com o caminho completo, para os seletores. */
 export function territoryOptions(nodes: TNode[]): TerritoryOption[] {
   const out: TerritoryOption[] = [];
   const walk = (items: TreeItem<TNode>[], depth: number, path: string[]) => {
@@ -70,7 +70,7 @@ const lines = (t: string) => t.split('\n').map((l) => l.replace(/^\s*(?:[-•*]|
 
 /** A ideia como texto de entrada para a IA (roteiro ou post): a história inteira, na ordem. */
 export function ideaBrief(f: IdeaFields, persona: string, territory: string): string {
-  return [`IDEIA DE CONTEÚDO para a persona: ${persona || 'público geral'}${territory ? ` (território: ${territory})` : ''}`, ...LABELS.filter(([k]) => f[k]).map(([k, l]) => `${l.toUpperCase()}: ${k === 'args' ? `${lines(f[k]).join(' | ')} (argumentos que sustentam a solução, não um passo a passo: use os mais fortes, desenvolvidos com uma situação concreta; não precisa de todos)` : f[k]}`)].join('\n');
+  return [`IDEIA DE CONTEÚDO para a persona: ${persona || 'público geral'}${territory ? ` (assunto: ${territory})` : ''}`, ...LABELS.filter(([k]) => f[k]).map(([k, l]) => `${l.toUpperCase()}: ${k === 'args' ? `${lines(f[k]).join(' | ')} (argumentos que sustentam a solução, não um passo a passo: use os mais fortes, desenvolvidos com uma situação concreta; não precisa de todos)` : f[k]}`)].join('\n');
 }
 /** Orientação extra para a IA (roteiro ou post) respeitar a ideia: arco didático, linguagem da persona, guia como bússola, sem números inventados. */
 export const IDEA_INSTRUCTIONS = `ESTE CONTEÚDO PARTE DE UMA IDEIA ESTRUTURADA. Siga estas regras:
