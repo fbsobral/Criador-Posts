@@ -19,7 +19,7 @@ function walk(v: unknown, key: string, depth: number): unknown {
   if (depth > 8) return null;
   if (typeof v === 'string') {
     if (URL_KEYS.has(key)) return SAFE_URL.some((r) => r.test(v)) ? v : '';
-    if (key === 'html') return sanitizeHtml(v);
+    if (key === 'html' || key === 'titleH' || key === 'textH') return sanitizeHtml(v); // texto com trechos coloridos
     if (key === 'ratio') return SAFE_RATIO.test(v) ? v : '';
     return v;
   }

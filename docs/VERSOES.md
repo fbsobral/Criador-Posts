@@ -1,0 +1,38 @@
+# Versões e como voltar atrás (rollback)
+
+Cada etapa da rodada de simplificação é publicada na `main` em commits separados. Antes de começar, o ponto de retorno foi guardado como branch no GitHub.
+
+## Pontos de retorno
+
+| Marca (branch no GitHub) | O que é | Commit |
+|---|---|---|
+| `rollback/antes-simplificacao-2026-12-03` | A `main` exatamente como estava antes da rodada de simplificação | `b585ab9` |
+
+As etapas seguintes (cada uma com o commit em que terminou) ficam na tabela abaixo.
+
+| Etapa | O que mudou | Commit |
+|---|---|---|
+| 1. Editores | Desfazer e Refazer em todos os editores de post (botões à vista, Ctrl+Z, vale para texto, slides, cores e imagens); cor em trechos do texto (barra que aparece ao selecionar); o servidor passou a guardar a cor do texto | _(preenchido ao publicar)_ |
+
+## Como voltar
+
+**Voltar o app inteiro para antes da rodada** (o mais simples: refazer o deploy a partir da branch de retorno)
+
+```bash
+git fetch origin
+git checkout main
+git reset --hard origin/rollback/antes-simplificacao-2026-12-03   # só se for mesmo descartar tudo depois dele
+git push --force-with-lease origin main
+```
+
+**Desfazer só uma etapa, mantendo as outras** (preferível: não apaga nada do histórico)
+
+```bash
+git revert <commit-da-etapa>        # cria um commit novo que desfaz aquela etapa
+git push origin main
+```
+
+## O que não volta sozinho
+
+- **Migrações do banco** (`0029_platform_updates`, `0030_platform_settings`): só criam tabelas novas. Voltar o código não as remove, e deixá-las não faz mal.
+- **Dados que as pessoas já salvaram** (por exemplo, texto colorido nos posts): ficam no banco. Um editor antigo ignora a cor e mostra o texto normal, sem perder o conteúdo.
