@@ -16,6 +16,7 @@ As etapas seguintes (cada uma com o commit em que terminou) ficam na tabela abai
 | 2. Clara cria posts | A Clara cria posts de imagem (carrossel, capa de notícia e tweet card) a partir de uma ideia, espera ficar pronto e mostra o texto com o link do editor | `ed946c2` |
 | 3. Vocabulário | Assuntos (era Territórios), Públicos, Estilos de post, Minhas imagens; Esteira sai do menu; campos da ideia com nomes comuns | `a049988` |
 | 4. Início e configurações | Início vira conversa com a Clara (campo e 4 botões grandes), chat abre com o pedido, primeira conversa guiada, Configurações com 'Ajustes avançados' recolhidos | `721b744` |
+| 5. Clara entrega primeiro | Ajustes do prompt depois da simulação com 5 clientes (no máximo 1 pergunta antes de entregar, sem botões após entregar, sem emojis); chat com effort medium; simulador `scripts/sim-clara.ts` | `f2edc31` |
 
 ## Como voltar
 
