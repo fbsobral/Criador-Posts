@@ -109,7 +109,10 @@ export type CarouselPlanInput = { angle?: string; promise?: string; slides: { ro
  * Transforma uma ideia em post (carrossel, Tweet Card ou Capa de Notícia): cria um lote de 1 item com a ideia ESTRUTURADA (cada campo no seu lugar),
  * o ângulo narrativo e, se o usuário aprovou, o roteiro dos slides. Marca a ideia como "usada" e abre o acompanhamento.
  */
-export async function createPostFromIdea(ideaId: string, templateId: string, opts: { slides?: number; angle?: string; plan?: CarouselPlanInput | null; extra?: string; withImages?: boolean } = {}): Promise<{ error?: string }> {
+type PostFromIdeaOpts = { slides?: number; angle?: string; plan?: CarouselPlanInput | null; extra?: string; withImages?: boolean };
+
+/** Cria o lote (1 post) a partir da ideia e põe na fila. Devolve o lote para quem quiser acompanhar (a tela redireciona; o chat espera ficar pronto). */
+export async function startPostFromIdea(ideaId: string, templateId: string, opts: PostFromIdeaOpts = {}): Promise<{ error: string } | { batchId: string }> {
   const c = await ctx();
   const [row] = await db.select().from(contentIdeas).where(and(eq(contentIdeas.id, ideaId), eq(contentIdeas.brandId, c.brandId)));
   if (!row) return { error: 'Ideia não encontrada.' };
@@ -142,5 +145,11 @@ export async function createPostFromIdea(ideaId: string, templateId: string, opt
   await db.update(contentIdeas).set({ status: 'used', updatedAt: new Date() }).where(and(eq(contentIdeas.id, ideaId), eq(contentIdeas.brandId, c.brandId)));
   kickBatch(batch.id);
   done(); revalidatePath('/admin/gerar');
-  redirect(`/admin/gerar/${batch.id}`);
+  return { batchId: batch.id };
+}
+
+export async function createPostFromIdea(ideaId: string, templateId: string, opts: PostFromIdeaOpts = {}): Promise<{ error?: string }> {
+  const r = await startPostFromIdea(ideaId, templateId, opts);
+  if ('error' in r) return { error: r.error };
+  redirect(`/admin/gerar/${r.batchId}`);
 }

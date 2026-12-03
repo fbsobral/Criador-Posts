@@ -12,7 +12,7 @@ type VItem =
   | { k: 'ask'; ask: Ask; answered?: string };
 
 const STARTERS = ['Quero um roteiro de vídeo', 'Preciso de ideias de conteúdo', 'Quero escrever um artigo', 'Não sei por onde começar'];
-const KIND: Record<Card['kind'], string> = { roteiro: 'Roteiro de vídeo', artigo: 'Artigo', ideia: 'Ideia de conteúdo', publico: 'Público', tema: 'Tema', marca: 'Sua marca' };
+const KIND: Record<Card['kind'], string> = { post: 'Post de imagem', roteiro: 'Roteiro de vídeo', artigo: 'Artigo', ideia: 'Ideia de conteúdo', publico: 'Público', tema: 'Tema', marca: 'Sua marca' };
 const MAX_SAVED = 80;
 
 /** Texto do assistente com negrito e listas simples (sem HTML solto). */
@@ -44,7 +44,7 @@ function CardView({ card }: { card: Card }) {
       {card.body && <div className={`pauta-card-body${open || !long ? '' : ' clamp'}`}>{card.body}</div>}
       <div className="pauta-card-actions">
         {long && <button type="button" className="btn small ghost" onClick={() => setOpen((o) => !o)}>{open ? 'Mostrar menos' : 'Ler tudo'}</button>}
-        {card.href && <Link href={card.href} className="btn small">{card.kind === 'roteiro' || card.kind === 'artigo' ? 'Abrir no editor' : 'Ver na plataforma'}</Link>}
+        {card.href && <Link href={card.href} className="btn small">{card.kind === 'roteiro' || card.kind === 'artigo' || card.kind === 'post' ? 'Abrir no editor' : 'Ver na plataforma'}</Link>}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, or } from 'drizzle-orm';
 import { db } from '@/db';
-import { contentIdeas, personas, substackPosts, territories, videoScripts } from '@/db/schema';
+import { contentIdeas, generationItems, personas, posts, substackPosts, templates, territories, videoScripts } from '@/db/schema';
 import type { Ctx } from '@/lib/ctx';
 import { loadIdeaPersonas } from '@/lib/idea-server';
 import { personaIdsOf } from '@/lib/idea';
@@ -8,7 +8,7 @@ import { ideaBlockFor } from '@/lib/ai/carousel';
 import { refineVideoScript } from '@/lib/ai/video';
 import { AiError } from '@/lib/ai/generate';
 import { addSuggested } from '@/lib/persona-actions';
-import { addSuggestedIdeas } from '@/lib/idea-actions';
+import { addSuggestedIdeas, startPostFromIdea } from '@/lib/idea-actions';
 import { addSuggestedNodes, saveOrgAbout } from '@/lib/territory-actions';
 import { PUBLICO_ID } from '@/lib/territory';
 import { speechToText, totalSeconds, withTotalSeconds, wordsFor } from '@/lib/video';
@@ -70,6 +70,11 @@ export const TOOLS = [
     name: 'escrever_artigo',
     description: 'Escreve um artigo de newsletter (Substack) e guarda no app. Use ideia_id OU tema (1–2 frases) OU material (texto-fonte).',
     input_schema: { type: 'object', properties: { ideia_id: S, tema: S, material: S, tamanho: { type: 'string', enum: ['curto', 'medio', 'longo'] }, instrucoes: S } },
+  },
+  {
+    name: 'criar_post',
+    description: 'Cria um post de imagem (carrossel, capa de notícia ou tweet card) a partir de uma ideia existente e espera ficar pronto (leva cerca de 1 minuto). Carrossel é o padrão para conteúdo que ensina ou conta uma história em vários passos; capa de notícia para um fato ou anúncio; tweet card para uma frase de impacto.',
+    input_schema: { type: 'object', properties: { ideia_id: S, formato: { type: 'string', enum: ['carrossel', 'noticia', 'tweet'] }, slides: { type: 'integer', minimum: 3, maximum: 10, description: 'só para carrossel; omita para a IA decidir' }, instrucoes: S }, required: ['ideia_id'] },
   },
   {
     name: 'listar_conteudos',
@@ -202,6 +207,37 @@ export async function runTool(name: string, input: Record<string, unknown>, c: C
       return {
         text: `Artigo criado: "${j.title}". Ele já apareceu para o usuário num cartão com o link do editor; não repita o texto.`,
         cards: [{ kind: 'artigo', title: j.title, subtitle: row?.subtitle || undefined, body: row ? cut(row.body, 1500) : undefined, href: `/admin/substack/${j.id}` }],
+      };
+    }
+
+    case 'criar_post': {
+      const ideia = uuid(input.ideia_id);
+      if (!ideia) throw new ToolError('Preciso de uma ideia para criar o post. Crie uma antes.');
+      const editor = input.formato === 'noticia' || input.formato === 'tweet' ? input.formato : 'carrossel';
+      // o formato de cada editor vem de um template: o da marca, ou o padrão da plataforma
+      const tpls = await db.select({ id: templates.id, brandId: templates.brandId }).from(templates)
+        .where(and(eq(templates.editor, editor), or(isNull(templates.brandId), eq(templates.brandId, c.brandId)))).orderBy(templates.createdAt);
+      const tpl = tpls.find((x) => x.brandId === c.brandId) ?? tpls[0];
+      if (!tpl) throw new ToolError('Ainda não há um modelo de post para esse formato.');
+      const started = await startPostFromIdea(ideia, tpl.id, { slides: input.slides ? num(input.slides, 3, 10, 0) : 0, extra: str(input.instrucoes, 1200) });
+      if ('error' in started) throw new ToolError(started.error);
+      // o post é escrito em segundo plano: espera ficar pronto (até uns 2 minutos)
+      const until = Date.now() + 140_000;
+      let item: { status: string; postId: string | null; error: string | null } | undefined;
+      while (Date.now() < until) {
+        [item] = await db.select({ status: generationItems.status, postId: generationItems.postId, error: generationItems.error }).from(generationItems).where(eq(generationItems.batchId, started.batchId));
+        if (item && (item.status === 'done' || item.status === 'failed')) break;
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+      if (item?.status === 'failed') throw new ToolError(item.error || 'Não consegui escrever esse post agora.');
+      if (!item || item.status !== 'done' || !item.postId) return { text: 'O post ainda está sendo escrito. Ele aparece em "Posts de imagem" assim que terminar.', cards: [{ kind: 'post', title: 'Post em preparo', subtitle: 'Leva mais um pouco', href: `/admin/gerar/${started.batchId}` }] };
+      const [post] = await db.select({ title: posts.title, data: posts.data }).from(posts).where(and(eq(posts.id, item.postId), eq(posts.brandId, c.brandId)));
+      const strip = (h: unknown) => String(h ?? '').replace(/<\/(h2|p|li)>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\n{2,}/g, '\n').trim();
+      const sl = ((post?.data?.slides ?? []) as Record<string, unknown>[]).slice(0, 8);
+      const lines = sl.map((s, i) => `${i + 1}. ${strip(s.html ?? ([s.title, s.text].filter(Boolean).join(' — ')))}`.replace(/\n/g, ' / ')).filter((l) => l.length > 4);
+      return {
+        text: `Post criado: "${post?.title ?? 'Post'}" (${editor}, ${sl.length} slide(s)). O texto dos slides já apareceu para o usuário num cartão com o link do editor; não repita.`,
+        cards: [{ kind: 'post', title: post?.title ?? 'Post de imagem', subtitle: `${editor === 'carrossel' ? 'Carrossel' : editor === 'noticia' ? 'Capa de notícia' : 'Tweet card'} · ${sl.length} ${sl.length === 1 ? 'slide' : 'slides'}`, body: lines.join('\n'), href: `/admin/posts/${item.postId}` }],
       };
     }
 
