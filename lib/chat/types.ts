@@ -12,7 +12,7 @@ export type ApiMsg = { role: 'user' | 'assistant'; content: string | ApiBlock[] 
 
 /** O que o chat mostra além do texto: algo que foi criado ou encontrado na plataforma. */
 export type Card = {
-  kind: 'roteiro' | 'artigo' | 'ideia' | 'publico' | 'tema' | 'marca';
+  kind: 'roteiro' | 'artigo' | 'ideia' | 'publico' | 'tema' | 'marca' | 'post';
   title: string;
   subtitle?: string;
   /** Texto para ler ali mesmo (ex.: a fala do roteiro). */

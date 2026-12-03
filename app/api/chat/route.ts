@@ -17,6 +17,7 @@ const STATUS: Record<string, string> = {
   criar_tema: 'Organizando os temas…',
   criar_ideias: 'Pensando nas ideias (cerca de 20 segundos)…',
   escrever_roteiro: 'Escrevendo o roteiro (cerca de 30 a 60 segundos)…',
+  criar_post: 'Escrevendo o post (leva cerca de 1 minuto)…',
   ajustar_roteiro: 'Ajustando o roteiro (cerca de 30 segundos)…',
   escrever_artigo: 'Escrevendo o artigo (pode levar 1 ou 2 minutos)…',
   listar_conteudos: 'Consultando…',
