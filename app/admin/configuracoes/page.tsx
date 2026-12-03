@@ -34,11 +34,14 @@ export default async function SettingsPage() {
         <form action={saveSettings} className="card-surface form-card">
           <h2>Perfil e cabeçalho</h2>
           <AvatarField initialUrl={s.avatarUrl} disabled={ro} />
-          <div className="two">
-            <label className="field">Nome<input name="displayName" defaultValue={s.displayName} disabled={ro} /></label>
-            <label className="field">Tema (acima do perfil)<input name="topic" defaultValue={s.topic} disabled={ro} /></label>
-            <label className="field">Ano<input name="year" defaultValue={s.year} disabled={ro} /></label>
-          </div>
+          <label className="field">Nome<input name="displayName" defaultValue={s.displayName} disabled={ro} /></label>
+          <details className="adv">
+            <summary>Cabeçalho do post <small className="muted">(tema e ano que aparecem acima do perfil)</small></summary>
+            <div className="two">
+              <label className="field">Tema (acima do perfil)<input name="topic" defaultValue={s.topic} disabled={ro} /></label>
+              <label className="field">Ano<input name="year" defaultValue={s.year} disabled={ro} /></label>
+            </div>
+          </details>
 
           <h2 style={{ marginTop: 6 }}>Contas por rede</h2>
           <p className="muted" style={{ marginTop: -10 }}>O @ de cada perfil. Na hora de baixar um post, você escolhe qual conta usar, ou baixa todas de uma vez.</p>
@@ -65,11 +68,13 @@ export default async function SettingsPage() {
           <h2>Identidade da marca para a IA</h2>
           <p className="muted" style={{ marginTop: -10 }}>Quanto melhor você descrever, mais os posts gerados soam como a sua marca. Isso é usado em toda geração em <b>Gerar com IA</b>.</p>
           <label className="field">O que a organização faz<textarea name="aiAbout" defaultValue={s.aiAbout} disabled={ro} rows={6} maxLength={3000} placeholder={'Descreva com detalhes: o que vocês vendem ou fazem, para quem, o que os diferencia e sobre quais temas querem ser referência. Também o que a organização NÃO faz. Os assuntos, as personas e todo o conteúdo gerado partem daqui.'} /></label>
+          <label className="field">Tom de voz<textarea name="aiVoice" defaultValue={s.aiVoice} disabled={ro} rows={2} placeholder="Ex.: direto, didático, sem jargão, um pouco irônico" /></label>
+          <details className="adv">
+            <summary>Ajustes avançados da IA <small className="muted">(nicho, público ideal, regras, convites, imagens e exemplos)</small></summary>
           <label className="field">Nicho (em uma frase)<textarea name="aiNiche" defaultValue={s.aiNiche} disabled={ro} rows={2} placeholder="Ex.: educação financeira para quem quer sair das dívidas" /></label>
           <label className="field">Público ideal (ICP)<textarea name="personaIcp" defaultValue={s.personaIcp || s.aiAudience} disabled={ro} rows={5} maxLength={4000} placeholder="Ex.: brasileiros de 25 a 45 anos, renda de R$ 4 a 12 mil, sem formação em finanças, que querem investir melhor mas se sentem perdidos com o jargão. Consomem conteúdo no Instagram e YouTube." />
             <small className="muted">É o <b>mesmo ICP</b> usado em <Link href="/admin/personas"><b>Personas</b></Link> e em Assuntos: o que você escrever aqui aparece lá, e o contrário também. Também orienta todos os textos gerados.</small>
           </label>
-          <label className="field">Tom de voz<textarea name="aiVoice" defaultValue={s.aiVoice} disabled={ro} rows={2} placeholder="Ex.: direto, didático, sem jargão, um pouco irônico" /></label>
           <label className="field">Regras (o que sempre ou nunca fazer)<textarea name="aiRules" defaultValue={s.aiRules} disabled={ro} rows={3} placeholder={'Ex.: nunca prometer ganho garantido; sempre explicar siglas; não usar emojis'} /></label>
           <label className="field">Chamada para ação (CTA) padrão e canais de contato<textarea name="aiCta" defaultValue={s.aiCta} disabled={ro} rows={3} maxLength={600} placeholder={'Ex.: Empresas: falar com a gente pelo WhatsApp (11) 4000-0000. Quem quer ser voluntário: formulário no link da bio. Jovens: mandar mensagem no direct.'} />
             <small className="muted">Diga por onde cada público fala com vocês. A IA só cita um canal (direct, WhatsApp, link na bio, site) se ele estiver aqui; sem canal, a chamada sai sem canal (&quot;fale com a gente&quot;). Quando o post nasce de uma ideia, a CTA da ideia diz <b>a ação</b> e este campo diz <b>por onde</b>.</small>
@@ -79,6 +84,7 @@ export default async function SettingsPage() {
           <label className="field">Briefing visual da marca<textarea name="aiImageStyle" defaultValue={s.aiImageStyle} disabled={ro} rows={5} maxLength={1500} placeholder={'Ex.: fotografia editorial realista, luz natural, tons quentes (âmbar, terracota, bege), pouca profundidade de campo, composição limpa com espaço para texto. Evitar: pessoas identificáveis, bandeiras, dinheiro vivo, estilo cartoon.'} /></label>
           <label className="field">Regras das legendas<textarea name="aiCaptionRules" defaultValue={s.aiCaptionRules} disabled={ro} rows={3} maxLength={800} placeholder={'Ex.: sempre terminar com a pergunta "E você?"; 5 hashtags, sendo #educacaofinanceira a primeira; sem emojis; no máximo 600 caracteres.'} /></label>
           <label className="field">Exemplos de posts que você gostou<textarea name="aiExamples" defaultValue={s.aiExamples} disabled={ro} rows={5} placeholder="Cole 2 ou 3 posts da marca (só o texto). A IA imita o estilo." /></label>
+          </details>
           {!ro && <div><button className="btn primary">Salvar identidade</button></div>}
         </form>
 

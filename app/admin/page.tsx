@@ -3,7 +3,7 @@ import { and, count, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { brandSettings, contentIdeas, personas, posts, substackPosts, territories, videoScripts } from '@/db/schema';
 import { getCtx } from '@/lib/ctx';
-import { IconBulb, IconCheck, IconMap, IconNewsletter, IconPosts, IconSettings, IconTarget, IconVideo } from '../icons';
+import { IconBulb, IconChat, IconCheck, IconMap, IconNewsletter, IconPosts, IconSettings, IconTarget, IconVideo } from '../icons';
 
 export const metadata = { title: 'Início' };
 
@@ -56,27 +56,36 @@ export default async function Inicio() {
 
   return (
     <div className="page home">
-      <div className="page-head">
-        <div>
-          <h1>Olá! Vamos criar o conteúdo de {c.brandName}</h1>
-          <p>Siga os passos na ordem. {allDone ? 'O caminho básico está pronto: agora é repetir os passos 3 e 4.' : 'O próximo passo está em destaque.'}</p>
+      <section className="home-hero" aria-label="Fale com a Clara">
+        <div className="home-hero-top">
+          <span className="home-hero-av"><IconChat /></span>
+          <div>
+            <h1>{about.trim().length >= 40 ? `Olá! O que vamos criar hoje para ${c.brandName}?` : `Olá! Vamos montar a base de ${c.brandName}?`}</h1>
+            <p>{about.trim().length >= 40 ? 'Conte em uma frase o que você precisa. A Clara cuida do resto e deixa tudo pronto para você editar.' : 'Em 2 minutos de conversa a Clara entende o seu negócio e já deixa tudo organizado. É só responder.'}</p>
+          </div>
         </div>
-      </div>
+        <form action="/admin/chat" method="get" className="home-ask">
+          <input name="q" type="text" maxLength={300} placeholder={about.trim().length >= 40 ? 'Ex.: um post sobre os cuidados no verão' : 'Ex.: tenho uma loja de roupas e quero vender mais'} aria-label="O que você quer criar?" />
+          <button className="btn primary">Pedir à Clara</button>
+        </form>
+        <div className="home-big">
+          {about.trim().length < 40 && <Link href={`/admin/chat?q=${encodeURIComponent('Quero configurar a minha marca')}`} className="home-bigbtn main"><IconSettings /><b>Começar pela minha marca</b><small>A Clara faz 4 perguntas</small></Link>}
+          <Link href={`/admin/chat?q=${encodeURIComponent('Quero criar um post')}`} className="home-bigbtn"><IconPosts /><b>Criar um post</b><small>Carrossel, notícia ou frase</small></Link>
+          <Link href={`/admin/chat?q=${encodeURIComponent('Quero um roteiro de vídeo')}`} className="home-bigbtn"><IconVideo /><b>Roteiro de vídeo</b><small>Reels, TikTok e Shorts</small></Link>
+          <Link href={`/admin/chat?q=${encodeURIComponent('Me dá ideias de conteúdo para esta semana')}`} className="home-bigbtn"><IconBulb /><b>Ideias da semana</b><small>Sem saber o que postar</small></Link>
+        </div>
+      </section>
 
-      <div className="card-surface home-next">
-        <div><b>Prefere conversar? Fale com a Clara.</b>
-          <small>Conte o que você precisa em uma frase. A Clara cria ideias, roteiros e artigos e organiza temas e públicos nos bastidores.</small></div>
-        <Link href="/admin/chat" className="btn primary">Abrir o chat</Link>
-      </div>
-
-      {allDone && (
+      {allDone && nApproved > 0 && (
         <div className="card-surface home-next">
-          <div><b>{nApproved ? `${nApproved} ${nApproved === 1 ? 'ideia aprovada espera' : 'ideias aprovadas esperam'} virar conteúdo` : 'Que tal novas ideias?'}</b>
-            <small>{nApproved ? 'Abra uma delas e escolha o formato.' : 'Escolha um tema do mapa e gere mais ideias.'}</small></div>
-          <Link href={nApproved ? '/admin/ideias' : '/admin/territorios'} className="btn primary">{nApproved ? 'Criar conteúdo' : 'Gerar mais ideias'}</Link>
+          <div><b>{`${nApproved} ${nApproved === 1 ? 'ideia aprovada espera' : 'ideias aprovadas esperam'} virar conteúdo`}</b>
+            <small>Abra uma delas e escolha o formato, ou peça à Clara.</small></div>
+          <Link href="/admin/ideias" className="btn primary">Criar conteúdo</Link>
         </div>
       )}
 
+      <details className="home-adv">
+        <summary><b>Passo a passo completo</b> <span className="muted">para quem prefere montar tudo à mão</span></summary>
       <ol className="home-steps">
         {steps.map((s, i) => {
           const isNext = i === next;
@@ -110,6 +119,7 @@ export default async function Inicio() {
           </div>
         </div>
       </div>
+      </details>
     </div>
   );
 }
