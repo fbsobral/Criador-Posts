@@ -72,7 +72,7 @@ function AskView({ ask, answered, disabled, onAnswer }: { ask: Ask; answered?: s
   );
 }
 
-export function Chat({ brandId, brandName, firstName, hasKey, onClose }: { brandId: string; brandName: string; firstName: string; hasKey: boolean; /** Quando o chat está no balão: mostra o botão de fechar. */ onClose?: () => void }) {
+export function Chat({ brandId, brandName, firstName, hasKey, onClose, initialMessage = '' }: { brandId: string; brandName: string; firstName: string; hasKey: boolean; /** Primeiro pedido vindo de um atalho (ex.: botão do Início): começa uma conversa nova com ele. */ initialMessage?: string; /** Quando o chat está no balão: mostra o botão de fechar. */ onClose?: () => void }) {
   const KEY = `pauta:v1:${brandId}`;
   const [view, setView] = useState<VItem[]>([]);
   const [api, setApi] = useState<ApiMsg[]>([]);
@@ -133,6 +133,16 @@ export function Chat({ brandId, brandName, firstName, hasKey, onClose }: { brand
       else setErr(e instanceof Error ? e.message : 'Algo deu errado.');
     } finally { setBusy(false); setStatus(''); abort.current = null; }
   }, []);
+
+  // atalho do Início: um pedido novo começa uma conversa nova
+  const started = useRef(false);
+  useEffect(() => {
+    if (!loaded || started.current || !initialMessage || !hasKey) return;
+    started.current = true;
+    try { window.history.replaceState(null, '', window.location.pathname); } catch { /* sem histórico */ }
+    const msg: ApiMsg = { role: 'user', content: initialMessage };
+    setView([{ k: 'user', text: initialMessage }]); setApi([msg]); run([msg]);
+  }, [loaded, initialMessage, hasKey, run]);
 
   const send = (said: string) => {
     const s = said.trim();
