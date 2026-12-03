@@ -12,7 +12,8 @@ As etapas seguintes (cada uma com o commit em que terminou) ficam na tabela abai
 
 | Etapa | O que mudou | Commit |
 |---|---|---|
-| 1. Editores | Desfazer e Refazer em todos os editores de post (botões à vista, Ctrl+Z, vale para texto, slides, cores e imagens); cor em trechos do texto (barra que aparece ao selecionar); o servidor passou a guardar a cor do texto | `b1157b0` |
+| 1. Editores | Desfazer e Refazer em todos os editores de post (botões à vista, Ctrl+Z, vale para texto, slides, cores e imagens); cor em trechos do texto (barra que aparece ao selecionar); o servidor passou a guardar a cor do texto | `15fa421` |
+| 2. Clara cria posts | A Clara cria posts de imagem (carrossel, capa de notícia e tweet card) a partir de uma ideia, espera ficar pronto e mostra o texto com o link do editor | `ed946c2` |
 
 ## Como voltar
 
