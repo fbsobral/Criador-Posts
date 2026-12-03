@@ -125,7 +125,7 @@ export async function POST(req: Request) {
         const convo: ApiMsg[] = [...history];
         for (let step = 0; step < MAX_STEPS; step++) {
           const res = await client.beta.messages.create({
-            model: AI_LIGHT_MODEL, max_tokens: 2500, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+            model: AI_LIGHT_MODEL, max_tokens: 2500, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'medium' }, // conversa e escolha de ferramenta: medium basta (e responde mais rápido)
             system, tools: TOOLS as unknown as Anthropic.Beta.BetaTool[], tool_choice: { type: 'auto', disable_parallel_tool_use: true },
             messages: convo as Anthropic.Beta.BetaMessageParam[],
           });
