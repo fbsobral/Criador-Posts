@@ -1638,3 +1638,11 @@ details.vd-more { border: 0; background: transparent; box-shadow: none; padding:
 .home-bigbtn.main { background: var(--primary); border-color: var(--primary); color: #fff; } .home-bigbtn.main svg, .home-bigbtn.main small { color: #fff; opacity: .95; }
 .home-adv { margin-top: 6px; } .home-adv > summary { cursor: pointer; padding: 10px 2px 12px; list-style: none; } .home-adv > summary::-webkit-details-marker { display: none; } .home-adv > summary::before { content: "▸ "; color: var(--muted); } .home-adv[open] > summary::before { content: "▾ "; }
 @media (max-width: 900px) { .home-hero { padding: 18px 16px; } .home-hero-top h1 { font-size: 21px; } .home-ask { flex-direction: column; } }
+
+/* balão da Clara: "Pergunte à Clara" com a bolinha da inicial */
+.chat-bubble:not(.on) { background: #fff; color: var(--ink); height: 58px; padding: 0 7px 0 20px; gap: 12px; border: 1px solid rgba(0,0,0,.06); box-shadow: 0 10px 30px -8px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.08); font-size: 15.5px; font-weight: 600; }
+.chat-bubble-av { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #FFB02E, #F97335); color: #fff; display: grid; place-items: center; font-family: var(--font-head); font-size: 20px; font-weight: 800; flex: none; box-shadow: 0 4px 10px -2px rgba(249,115,53,.6); }
+@media (max-width: 900px) {
+  .chat-bubble:not(.on) { padding: 0; width: 56px; height: 56px; min-width: 56px; background: transparent; border: 0; box-shadow: none; } .chat-bubble:not(.on) .chat-bubble-label { display: none; }
+  .chat-bubble-av { width: 56px; height: 56px; font-size: 24px; box-shadow: 0 8px 20px -4px rgba(249,115,53,.7); }
+}

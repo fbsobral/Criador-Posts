@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { IconMore } from '../icons';
 import { isActive, navFor } from './nav-config';
+import { openClara } from './chat/launch';
 
 /** Menu do celular: barra fixa com os 4 atalhos principais + "Menu", que abre uma folha com todas as seções agrupadas. */
 export function MobileNav({ brandName, role, platformAdmin = false }: { brandName: string; role: string; platformAdmin?: boolean }) {
@@ -32,7 +33,7 @@ export function MobileNav({ brandName, role, platformAdmin = false }: { brandNam
         {primary.map((it) => {
           const on = isActive(path, it);
           return (
-            <Link key={it.href} href={it.href} className={`mnav-item${on ? ' active' : ''}`} aria-current={on ? 'page' : undefined}>
+            <Link key={it.href} href={it.href} className={`mnav-item${on ? ' active' : ''}`} aria-current={on ? 'page' : undefined} onClick={(e) => { if (it.href === '/admin/chat' && !path.startsWith('/admin/chat')) { e.preventDefault(); openClara(); } }}>
               {it.icon}<span>{it.short ?? it.label}</span>
             </Link>
           );
@@ -57,7 +58,7 @@ export function MobileNav({ brandName, role, platformAdmin = false }: { brandNam
                   <div className="msheet-grid">
                     {g.items.map((it) => {
                       const on = isActive(path, it);
-                      return <Link key={it.href} href={it.href} className={`msheet-link${on ? ' active' : ''}`} aria-current={on ? 'page' : undefined}>{it.icon}<span>{it.label}</span></Link>;
+                      return <Link key={it.href} href={it.href} className={`msheet-link${on ? ' active' : ''}`} aria-current={on ? 'page' : undefined} onClick={(e) => { if (it.href === '/admin/chat' && !path.startsWith('/admin/chat')) { e.preventDefault(); openClara(); } }}>{it.icon}<span>{it.label}</span></Link>;
                     })}
                   </div>
                 </section>
