@@ -72,7 +72,7 @@ function AskView({ ask, answered, disabled, onAnswer }: { ask: Ask; answered?: s
   );
 }
 
-export function Chat({ brandId, brandName, firstName, hasKey, onClose, initialMessage = '' }: { brandId: string; brandName: string; firstName: string; hasKey: boolean; /** Primeiro pedido vindo de um atalho (ex.: botão do Início): começa uma conversa nova com ele. */ initialMessage?: string; /** Quando o chat está no balão: mostra o botão de fechar. */ onClose?: () => void }) {
+export function Chat({ brandId, brandName, firstName, hasKey, onClose, onExpand, launch, initialMessage = '' }: { brandId: string; brandName: string; firstName: string; hasKey: boolean; /** Um pedido novo vindo de um atalho (botão do Início, menu): começa uma conversa nova com ele. */ launch?: { text: string; n: number }; /** Na janelinha: abre o chat em tela cheia. */ onExpand?: () => void; /** Primeiro pedido vindo de um atalho (ex.: botão do Início): começa uma conversa nova com ele. */ initialMessage?: string; /** Quando o chat está no balão: mostra o botão de fechar. */ onClose?: () => void }) {
   const KEY = `pauta:v1:${brandId}`;
   const [view, setView] = useState<VItem[]>([]);
   const [api, setApi] = useState<ApiMsg[]>([]);
@@ -144,6 +144,14 @@ export function Chat({ brandId, brandName, firstName, hasKey, onClose, initialMe
     setView([{ k: 'user', text: initialMessage }]); setApi([msg]); run([msg]);
   }, [loaded, initialMessage, hasKey, run]);
 
+  const lastLaunch = useRef(0);
+  useEffect(() => {
+    if (!loaded || !launch || launch.n === lastLaunch.current || !hasKey || busy) return;
+    lastLaunch.current = launch.n;
+    const msg: ApiMsg = { role: 'user', content: launch.text };
+    setView([{ k: 'user', text: launch.text }]); setApi([msg]); run([msg]);
+  }, [loaded, launch, hasKey, busy, run]);
+
   const send = (said: string) => {
     const s = said.trim();
     if (!s || busy) return;
@@ -161,6 +169,7 @@ export function Chat({ brandId, brandName, firstName, hasKey, onClose, initialMe
         <span className="pauta-av"><IconChat /></span>
         <div><b>{AGENT_NAME}</b><small>Assistente de conteúdo de {brandName}</small></div>
         {view.length > 0 && <button type="button" className="btn small ghost" onClick={reset}>Nova conversa</button>}
+        {onExpand && <button type="button" className="btn small ghost" onClick={onExpand} aria-label="Abrir em tela cheia" title="Abrir em tela cheia">⤢</button>}
         {onClose && <button type="button" className="btn small ghost" onClick={onClose} aria-label="Fechar o chat">✕</button>}
       </header>
 

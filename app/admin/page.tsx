@@ -3,6 +3,7 @@ import { and, count, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { brandSettings, contentIdeas, personas, posts, substackPosts, territories, videoScripts } from '@/db/schema';
 import { getCtx } from '@/lib/ctx';
+import { ClaraAsk, ClaraLink } from './chat/launch';
 import { IconBulb, IconChat, IconCheck, IconMap, IconNewsletter, IconPosts, IconSettings, IconTarget, IconVideo } from '../icons';
 
 export const metadata = { title: 'Início' };
@@ -64,15 +65,12 @@ export default async function Inicio() {
             <p>{about.trim().length >= 40 ? 'Conte em uma frase o que você precisa. A Clara cuida do resto e deixa tudo pronto para você editar.' : 'Em 2 minutos de conversa a Clara entende o seu negócio e já deixa tudo organizado. É só responder.'}</p>
           </div>
         </div>
-        <form action="/admin/chat" method="get" className="home-ask">
-          <input name="q" type="text" maxLength={300} placeholder={about.trim().length >= 40 ? 'Ex.: um post sobre os cuidados no verão' : 'Ex.: tenho uma loja de roupas e quero vender mais'} aria-label="O que você quer criar?" />
-          <button className="btn primary">Pedir à Clara</button>
-        </form>
+        <ClaraAsk className="home-ask" placeholder={about.trim().length >= 40 ? 'Ex.: um post sobre os cuidados no verão' : 'Ex.: tenho uma loja de roupas e quero vender mais'} />
         <div className="home-big">
-          {about.trim().length < 40 && <Link href={`/admin/chat?q=${encodeURIComponent('Quero configurar a minha marca')}`} className="home-bigbtn main"><IconSettings /><b>Começar pela minha marca</b><small>A Clara faz 4 perguntas</small></Link>}
-          <Link href={`/admin/chat?q=${encodeURIComponent('Quero criar um post')}`} className="home-bigbtn"><IconPosts /><b>Criar um post</b><small>Carrossel, notícia ou frase</small></Link>
-          <Link href={`/admin/chat?q=${encodeURIComponent('Quero um roteiro de vídeo')}`} className="home-bigbtn"><IconVideo /><b>Roteiro de vídeo</b><small>Reels, TikTok e Shorts</small></Link>
-          <Link href={`/admin/chat?q=${encodeURIComponent('Me dá ideias de conteúdo para esta semana')}`} className="home-bigbtn"><IconBulb /><b>Ideias da semana</b><small>Sem saber o que postar</small></Link>
+          {about.trim().length < 40 && <ClaraLink message="Quero configurar a minha marca" className="home-bigbtn main"><IconSettings /><b>Começar pela minha marca</b><small>A Clara faz 4 perguntas</small></ClaraLink>}
+          <ClaraLink message="Quero criar um post" className="home-bigbtn"><IconPosts /><b>Criar um post</b><small>Carrossel, notícia ou frase</small></ClaraLink>
+          <ClaraLink message="Quero um roteiro de vídeo" className="home-bigbtn"><IconVideo /><b>Roteiro de vídeo</b><small>Reels, TikTok e Shorts</small></ClaraLink>
+          <ClaraLink message="Me dá ideias de conteúdo para esta semana" className="home-bigbtn"><IconBulb /><b>Ideias da semana</b><small>Sem saber o que postar</small></ClaraLink>
         </div>
       </section>
 
