@@ -58,7 +58,7 @@ export async function runTool(name: string, input: Record<string, unknown>, c: C
       if (text.length < 20) throw new ToolError('Texto curto demais.');
       const r = await saveOrgAbout(text);
       if (r.error) throw new ToolError(r.error);
-      return { text: 'Guardado.', cards: [{ kind: 'marca', title: 'Sobre a sua marca', subtitle: 'Guardado em Configurações', body: text, href: '/admin/configuracoes' }] };
+      return { text: 'Guardado.' };
     }
 
     case 'criar_publico': {
@@ -69,7 +69,6 @@ export async function runTool(name: string, input: Record<string, unknown>, c: C
       const rows = names.length ? await db.select({ id: personas.id, name: personas.name, tagline: personas.tagline }).from(personas).where(and(eq(personas.brandId, c.brandId), inArray(personas.name, names))).orderBy(desc(personas.createdAt)).limit(names.length) : [];
       return {
         text: `Criados ${rows.length} público(s):\n${rows.map((p) => `- ${p.id} | ${p.name}${p.tagline ? ` — ${p.tagline}` : ''}`).join('\n')}`,
-        cards: rows.map((p) => ({ kind: 'publico' as const, title: p.name, subtitle: p.tagline || undefined, href: '/admin/personas' })),
       };
     }
 
@@ -84,7 +83,6 @@ export async function runTool(name: string, input: Record<string, unknown>, c: C
       const rows = names.length ? await db.select({ id: territories.id, name: territories.name }).from(territories).where(and(eq(territories.brandId, c.brandId), inArray(territories.name, names))).orderBy(desc(territories.createdAt)).limit(names.length) : [];
       return {
         text: `Criados ${saved.added ?? rows.length} tema(s):\n${rows.map((t) => `- ${t.id} | ${t.name}`).join('\n')}`,
-        cards: rows.slice(0, 6).map((t) => ({ kind: 'tema' as const, title: t.name, href: '/admin/territorios' })),
       };
     }
 
@@ -96,7 +94,6 @@ export async function runTool(name: string, input: Record<string, unknown>, c: C
       const rows = await db.select({ id: contentIdeas.id, pain: contentIdeas.pain, guide: contentIdeas.guide, cta: contentIdeas.cta }).from(contentIdeas).where(eq(contentIdeas.brandId, c.brandId)).orderBy(desc(contentIdeas.createdAt)).limit(saved.added ?? count);
       return {
         text: `Criadas ${rows.length} ideia(s):\n${rows.map((i) => `- ${i.id} | dor: ${cut(i.pain, 160)} | guia: ${cut(i.guide, 120)} | convite: ${cut(i.cta, 100)}`).join('\n')}`,
-        cards: rows.map((i) => ({ kind: 'ideia' as const, title: cut(i.pain, 140), subtitle: i.cta ? `Convite: ${cut(i.cta, 100)}` : undefined, href: '/admin/ideias' })),
       };
     }
 
