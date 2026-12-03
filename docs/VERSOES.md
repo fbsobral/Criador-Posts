@@ -17,6 +17,7 @@ As etapas seguintes (cada uma com o commit em que terminou) ficam na tabela abai
 | 3. Vocabulário | Assuntos (era Territórios), Públicos, Estilos de post, Minhas imagens; Esteira sai do menu; campos da ideia com nomes comuns | `a049988` |
 | 4. Início e configurações | Início vira conversa com a Clara (campo e 4 botões grandes), chat abre com o pedido, primeira conversa guiada, Configurações com 'Ajustes avançados' recolhidos | `721b744` |
 | 5. Clara entrega primeiro | Ajustes do prompt depois da simulação com 5 clientes (no máximo 1 pergunta antes de entregar, sem botões após entregar, sem emojis); chat com effort medium; simulador `scripts/sim-clara.ts` | `f2edc31` |
+| 6. Cartões só das entregas | Clara não mostra mais cartões de bastidores (marca, público, assunto, ideias); simulador fiel ao app. Validação: zero perguntas antes de entregar | `5609d0a` |
 
 ## Como voltar
 
